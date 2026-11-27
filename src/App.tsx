@@ -18,6 +18,8 @@ import { WhyUsSection } from './components/WhyUsSection';
 import { CustomCursor } from './components/motion/CustomCursor';
 import { IntroLoader } from './components/motion/IntroLoader';
 import { PageTransitionCurtain } from './components/motion/PageTransitionCurtain';
+import { SearchPanel } from './components/SearchPanel';
+import { AssistantView } from './components/AssistantView';
 import { SERVICES } from './data/siteContent';
 import { ScrollTrigger, gsap } from './utils/gsapSetup';
 import { shouldShowIntroLoader } from './utils/motionConfig';
@@ -55,9 +57,49 @@ export default function App() {
   const [preselectedService, setPreselectedService] = useState<string>('');
   const [preselectedContextNote, setPreselectedContextNote] = useState<string>('');
 
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+  const [currentSearch, setCurrentSearch] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.search : ''
+  );
+  const [searchPanelOpen, setSearchPanelOpen] = useState(false);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(window.location.pathname);
+      setCurrentSearch(window.location.search);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateTo = useCallback((url: string) => {
+    window.history.pushState({}, '', url);
+    setCurrentPath(window.location.pathname);
+    setCurrentSearch(window.location.search);
+    window.scrollTo(0, 0);
+  }, []);
+
+  const isAiRoute = currentPath.startsWith('/ai');
+
+  // Lock outer window scroll when in full-screen AI consultation interface
+  useEffect(() => {
+    if (isAiRoute) {
+      const prevBodyOverflow = document.body.style.overflow;
+      const prevHtmlOverflow = document.documentElement.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevBodyOverflow;
+        document.documentElement.style.overflow = prevHtmlOverflow;
+      };
+    }
+  }, [isAiRoute]);
+
   // Sync Lenis smooth scroll with GSAP ScrollTrigger
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (isAiRoute || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
@@ -182,6 +224,17 @@ export default function App() {
     [jumpToSection],
   );
 
+  if (isAiRoute) {
+    const params = new URLSearchParams(currentSearch);
+    const initialQuery = params.get('query') || params.get('q');
+    return (
+      <AssistantView
+        onBackToHome={() => navigateTo('/')}
+        initialQuery={initialQuery}
+      />
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-white text-[#0A0A0A] overflow-x-clip">
@@ -196,6 +249,16 @@ export default function App() {
           onNavigateSection={(id) => jumpToSection(id, true)}
           onOpenMenu={() => setMenuOpen(true)}
           menuOpen={menuOpen}
+          onOpenSearch={() => setSearchPanelOpen(true)}
+        />
+
+        <SearchPanel
+          isOpen={searchPanelOpen}
+          onClose={() => setSearchPanelOpen(false)}
+          onNavigateToAi={(query) => {
+            setSearchPanelOpen(false);
+            navigateTo(`/ai?query=${encodeURIComponent(query)}`);
+          }}
         />
 
         <FullScreenMenu

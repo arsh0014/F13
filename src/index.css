@@ -52,3 +52,96 @@
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   F13 AI ASSISTANT THEME & AURORA GLOW ANIMATIONS
+   ========================================================================== */
+@import "tw-animate-css";
+@import "tw-shimmer";
+
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+
+:root,
+.dark {
+  --radius: 0.75rem;
+  --background: #000000;
+  --foreground: #f1f3f4;
+  --card: #000000;
+  --card-foreground: #f1f3f4;
+  --popover: #000000;
+  --popover-foreground: #f1f3f4;
+  --primary: #179a9d;
+  --primary-foreground: #ffffff;
+  --secondary: #111111;
+  --secondary-foreground: #f1f3f4;
+  --muted: #111111;
+  --muted-foreground: #a7adb2;
+  --accent: #179a9d;
+  --accent-foreground: #ffffff;
+  --destructive: #f87171;
+  --border: #1f1f1f;
+  --input: #000000;
+  --ring: #179a9d;
+
+  --sidebar: #000000;
+  --sidebar-foreground: #f1f3f4;
+  --sidebar-primary: #179a9d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #111111;
+  --sidebar-accent-foreground: #5fb7bb;
+  --sidebar-border: #1a1a1a;
+  --sidebar-ring: #179a9d;
+
+  --f13-turquoise: #179a9d;
+  --f13-turquoise-rgb: 23, 154, 157;
+  --f13-turquoise-light: #5fb7bb;
+  --f13-turquoise-accent: #21a6a8;
+  --f13-bg-main: #000000;
+  --f13-bg-sidebar: #000000;
+  --f13-bg-input: #000000;
+  --f13-bg-card: #000000;
+  --f13-border: #1f1f1f;
+  --f13-text-main: #f1f3f4;
+  --f13-text-secondary: #a7adb2;
+}
+
+@keyframes aui-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes f13-aurora-drift {
+  0% {
+    transform: translate3d(-3%, 2px, 0) scale(0.98);
+  }
+  50% {
+    transform: translate3d(3%, -2px, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(-3%, 2px, 0) scale(0.98);
+  }
+}
+
+@keyframes f13-aurora-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.f13-aurora-layer-ambient {
+  animation: f13-aurora-drift 12s ease-in-out infinite alternate;
+}
+
+.f13-aurora-layer-wave1 {
+  background-size: 200% 200%;
+  animation: f13-aurora-flow 8s ease-in-out infinite;
+}

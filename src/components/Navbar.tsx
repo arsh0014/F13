@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Search } from 'lucide-react';
 import { HEADER_NAV_ITEMS } from '../data/siteContent';
 import { KineticText } from './motion/KineticLink';
 import { BrandWordmark } from './BrandWordmark';
@@ -10,6 +10,7 @@ interface NavbarProps {
   onNavigateSection: (sectionId: string) => void;
   onOpenMenu: () => void;
   menuOpen: boolean;
+  onOpenSearch?: () => void;
 }
 
 export function Navbar({
@@ -17,6 +18,7 @@ export function Navbar({
   onNavigateSection,
   onOpenMenu,
   menuOpen,
+  onOpenSearch,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [topOverDark, setTopOverDark] = useState(false);
@@ -124,8 +126,20 @@ export function Navbar({
             ))}
           </nav>
 
-          {/* Extreme Right: Compact uppercase LET'S TALK + MENU toggle */}
-          <div className="pointer-events-auto flex items-center gap-5 sm:gap-7 shrink-0">
+          {/* Extreme Right: Compact Search Icon + LET'S TALK + MENU toggle */}
+          <div className="pointer-events-auto flex items-center gap-4 sm:gap-6 shrink-0">
+            {/* Search Trigger Button (Minimal white background, dark icon, turquoise accent) */}
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Open F13 AI search consultation panel"
+              className="group relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-[#0A0A0A] border border-[#0A0A0A]/10 shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:shadow-[0_0_12px_rgba(0,194,168,0.35)] hover:border-[#00C2A8] hover:text-[#00C2A8] transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00C2A8]"
+            >
+              <Search className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+              {/* Turquoise brand indicator */}
+              <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#00C2A8] opacity-90 transition-transform duration-200 group-hover:scale-125" />
+            </button>
+
             <a
               href="#contact"
               onClick={(e) => {
