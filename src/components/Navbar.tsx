@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUp, Search } from 'lucide-react';
+import { ArrowUp, ExternalLink, Search } from 'lucide-react';
 import { HEADER_NAV_ITEMS } from '../data/siteContent';
 import { KineticText } from './motion/KineticLink';
 import { BrandWordmark } from './BrandWordmark';
@@ -124,6 +124,13 @@ export function Navbar({
                 <KineticText>{item.label}</KineticText>
               </a>
             ))}
+            <a
+              href="http://localhost:3001"
+              className={`group inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.07em] whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C2A8] ${mutedTone}`}
+            >
+              <KineticText>Web Editor</KineticText>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
           </nav>
 
           {/* Extreme Right: Compact Search Icon + LET'S TALK + MENU toggle */}
