@@ -125,7 +125,7 @@ export function Navbar({
               </a>
             ))}
             <a
-              href="http://localhost:3001"
+              href="https://liveedit-delta.vercel.app/"
               className={`group inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.07em] whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C2A8] ${mutedTone}`}
             >
               <KineticText>Web Editor</KineticText>
