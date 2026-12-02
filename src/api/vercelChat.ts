@@ -1,6 +1,18 @@
-import { handleChatApi } from '../src/api/chatHandler';
+import { handleChatApi } from './chatHandler';
 
 export const maxDuration = 30;
+
+const HOP_BY_HOP_HEADERS = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade',
+  'content-length',
+]);
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
@@ -28,7 +40,9 @@ export default async function handler(req: any, res: any) {
 
     res.statusCode = webResponse.status;
     webResponse.headers.forEach((val, key) => {
-      res.setHeader(key, val);
+      if (!HOP_BY_HOP_HEADERS.has(key.toLowerCase())) {
+        res.setHeader(key, val);
+      }
     });
 
     if (webResponse.body) {
