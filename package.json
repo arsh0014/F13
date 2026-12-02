@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node ./node_modules/vite/bin/vite.js --port=3000 --host=0.0.0.0",
-    "build": "node ./node_modules/vite/bin/vite.js build && node ./node_modules/esbuild/bin/esbuild src/api/vercelChat.ts --bundle --platform=node --format=esm --packages=external --outfile=api/chat.mjs",
+    "build": "node ./node_modules/vite/bin/vite.js build",
+    "build:api": "node ./node_modules/esbuild/bin/esbuild src/api/vercelChat.ts --bundle --platform=node --format=esm --packages=external --outfile=api/chat.mjs",
     "preview": "node ./node_modules/vite/bin/vite.js preview --port=3000",
     "start": "node server.js",
     "clean": "rm -rf dist server.js",
