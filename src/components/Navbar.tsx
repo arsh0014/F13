@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUp, ExternalLink, Search } from 'lucide-react';
+import { ArrowUp, Search, Sparkles } from 'lucide-react';
 import { HEADER_NAV_ITEMS } from '../data/siteContent';
 import { KineticText } from './motion/KineticLink';
 import { BrandWordmark } from './BrandWordmark';
@@ -11,6 +11,7 @@ interface NavbarProps {
   onOpenMenu: () => void;
   menuOpen: boolean;
   onOpenSearch?: () => void;
+  onNavigateWebCreator?: () => void;
 }
 
 export function Navbar({
@@ -19,6 +20,7 @@ export function Navbar({
   onOpenMenu,
   menuOpen,
   onOpenSearch,
+  onNavigateWebCreator,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [topOverDark, setTopOverDark] = useState(false);
@@ -125,11 +127,15 @@ export function Navbar({
               </a>
             ))}
             <a
-              href="https://liveedit-delta.vercel.app/"
-              className={`group inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.07em] whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C2A8] ${mutedTone}`}
+              href="/web-creator"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigateWebCreator?.();
+              }}
+              className={`group inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.07em] whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C2A8] ${mutedTone}`}
             >
-              <KineticText>Web Editor</KineticText>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              <Sparkles className="h-3 w-3 text-[#00C2A8]" aria-hidden="true" />
+              <KineticText>Web Creator</KineticText>
             </a>
           </nav>
 

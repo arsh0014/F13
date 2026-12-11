@@ -10,12 +10,14 @@ interface FullScreenMenuProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigateSection: (sectionId: string) => void;
+  onNavigateWebCreator?: () => void;
 }
 
 export function FullScreenMenu({
   isOpen,
   onClose,
   onNavigateSection,
+  onNavigateWebCreator,
 }: FullScreenMenuProps) {
   const [hoveredIdx, setHoveredIdx] = useState(0);
 
@@ -143,6 +145,40 @@ export function FullScreenMenu({
                   </div>
                 );
               })}
+              {onNavigateWebCreator && (
+                <div className="overflow-hidden border-b border-white/10 last:border-b-0">
+                  <motion.a
+                    href="/web-creator"
+                    initial={{ y: '110%' }}
+                    animate={{ y: '0%' }}
+                    exit={{ y: '105%' }}
+                    transition={{
+                      delay: 0.08 + MENU_NAV_ITEMS.length * 0.035,
+                      duration: 0.44,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onClose();
+                      onNavigateWebCreator();
+                    }}
+                    className="group py-2.5 sm:py-3 flex items-baseline justify-between gap-6 cursor-pointer"
+                  >
+                    <div className="flex items-baseline gap-4 sm:gap-6">
+                      <span className="font-mono text-xs tabular-nums text-[#00C2A8]">
+                        09
+                      </span>
+                      <span className="font-display text-3xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-tight leading-[1.06] text-white group-hover:text-[#00C2A8] group-hover:translate-x-2 transition-all duration-200">
+                        Web Creator
+                      </span>
+                    </div>
+                    <div className="hidden sm:flex items-center gap-3 text-xs uppercase tracking-[0.06em]">
+                      <span className="text-[#00C2A8]">Build &amp; Customize</span>
+                      <ArrowUpRight className="w-4 h-4 text-[#00C2A8]" aria-hidden="true" />
+                    </div>
+                  </motion.a>
+                </div>
+              )}
             </nav>
 
             {/* Right Column: Live Visual Hover Preview + Studio Details */}

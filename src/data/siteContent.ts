@@ -71,6 +71,28 @@ export interface ImpactMetric {
   note: string;
 }
 
+export interface AboutExpertiseItem {
+  index: string;
+  title: string;
+  summary: string;
+}
+
+export interface AboutUsContent {
+  eyebrow: string;
+  headline: string;
+  leadIntro: string;
+  whoWeAreTitle: string;
+  whoWeAreBody: string;
+  companyIntroTitle: string;
+  companyIntroBody: string;
+  missionTitle: string;
+  missionBody: string;
+  visionTitle: string;
+  visionBody: string;
+  expertiseTitle: string;
+  expertisePillars: AboutExpertiseItem[];
+}
+
 export const IMAGES = {
   heroStudio: '/src/assets/images/hero_architecture_studio_1794913543456.jpg',
   approachTeam: '/src/assets/images/approach_editorial_team_1794913544426.jpg',
@@ -574,6 +596,48 @@ export const TESTIMONIAL_PLACEHOLDERS: TestimonialPlaceholder[] = [
     context: 'Product Architecture & Design Systems',
   },
 ];
+
+export const ABOUT_US_CONTENT: AboutUsContent = {
+  eyebrow: '/ About Us · Who We Are',
+  headline: 'Engineering clarity at enterprise scale',
+  leadIntro:
+    'F13 Technologies is a multidisciplinary technology advisory and engineering studio partnering with ambitious organizations to turn complex systems into durable competitive advantage.',
+  whoWeAreTitle: 'Who We Are',
+  whoWeAreBody:
+    'A collective of principal systems architects, applied AI engineers, cybersecurity specialists, and editorial product designers working directly with leadership teams.',
+  companyIntroTitle: 'Company Introduction',
+  companyIntroBody:
+    'From early architectural strategy to production cloud platforms, we unify high-craft digital experiences with resilient infrastructure built to scale across global markets.',
+  missionTitle: 'Our Mission',
+  missionBody:
+    'To eliminate technical friction and deliver dependable, human-centered digital systems that create measurable business clarity and long-term operational speed.',
+  visionTitle: 'Our Vision',
+  visionBody:
+    'A digital landscape where enterprise software is effortlessly intuitive, verifiable by design, and engineered to evolve cleanly alongside every stage of growth.',
+  expertiseTitle: 'Our Expertise',
+  expertisePillars: [
+    {
+      index: '01',
+      title: 'Enterprise Architecture',
+      summary: 'Scalable software foundations, modern APIs, and multi-region cloud systems.',
+    },
+    {
+      index: '02',
+      title: 'Applied AI & Intelligence',
+      summary: 'Domain-grounded retrieval, automation pipelines, and decision telemetry.',
+    },
+    {
+      index: '03',
+      title: 'Zero-Trust Security',
+      summary: 'Hardened cloud perimeters, identity governance, and continuous compliance.',
+    },
+    {
+      index: '04',
+      title: 'Digital Flagships & UX',
+      summary: 'High-speed editorial interfaces and tokenized multi-platform design systems.',
+    },
+  ],
+};
 
 export const BUDGET_OPTIONS = [
   '$25k – $50k',

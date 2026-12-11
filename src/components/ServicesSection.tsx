@@ -26,8 +26,56 @@ interface ServicesSectionProps {
   onInquireService: (serviceTitle: string) => void;
 }
 
+interface BentoCardConfig {
+  spanClass: string;
+  variant: 'hero-wide' | 'visual-tall' | 'standard' | 'horizontal-wide';
+}
+
+const BENTO_LAYOUT: Record<string, BentoCardConfig> = {
+  'it-consulting': {
+    spanClass: 'md:col-span-6 lg:col-span-7',
+    variant: 'hero-wide',
+  },
+  cybersecurity: {
+    spanClass: 'md:col-span-6 lg:col-span-5',
+    variant: 'visual-tall',
+  },
+  'web-design-dev': {
+    spanClass: 'md:col-span-3 lg:col-span-4',
+    variant: 'standard',
+  },
+  'ai-ml': {
+    spanClass: 'md:col-span-3 lg:col-span-4',
+    variant: 'visual-tall',
+  },
+  'cloud-computing': {
+    spanClass: 'md:col-span-6 lg:col-span-4',
+    variant: 'standard',
+  },
+  'software-dev': {
+    spanClass: 'md:col-span-3 lg:col-span-5',
+    variant: 'standard',
+  },
+  'ui-ux-design': {
+    spanClass: 'md:col-span-3 lg:col-span-3',
+    variant: 'standard',
+  },
+  'process-automation': {
+    spanClass: 'md:col-span-3 lg:col-span-4',
+    variant: 'standard',
+  },
+  'data-analytics': {
+    spanClass: 'md:col-span-3 lg:col-span-6',
+    variant: 'horizontal-wide',
+  },
+  'it-infrastructure': {
+    spanClass: 'md:col-span-6 lg:col-span-6',
+    variant: 'horizontal-wide',
+  },
+};
+
 function ServiceIcon({ id }: { id: string }) {
-  const cls = 'w-5 h-5 text-[#00C2A8]';
+  const cls = 'w-4 h-4 text-[#00C2A8]';
   switch (id) {
     case 'it-consulting':
       return <Compass className={cls} aria-hidden="true" />;
@@ -57,33 +105,32 @@ export function ServicesSection({
   onSelectActiveService,
   onInquireService,
 }: ServicesSectionProps) {
-  const listRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [modalService, setModalService] = useState<ServiceItem | null>(null);
-  const activeService = SERVICES.find((s) => s.id === activeServiceId) ?? SERVICES[0];
 
   useEffect(() => {
-    const list = listRef.current;
-    if (!list || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const grid = gridRef.current;
+    if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
-      const rows = list.querySelectorAll('[data-service-row]');
+      const cards = grid.querySelectorAll('[data-bento-card]');
       gsap.fromTo(
-        rows,
-        { y: 14 },
+        cards,
+        { y: 18, opacity: 0.92 },
         {
           y: 0,
-          duration: 0.44,
-          stagger: 0.028,
+          opacity: 1,
+          duration: 0.48,
+          stagger: 0.035,
           ease: 'power3.out',
           scrollTrigger: {
-            trigger: list,
-            start: 'top 99%',
-            end: 'bottom 2%',
-            toggleActions: 'play none play none',
+            trigger: grid,
+            start: 'top 94%',
+            once: true,
           },
         },
       );
-    }, listRef);
+    }, gridRef);
 
     return () => {
       ctx.revert();
@@ -119,150 +166,138 @@ export function ServicesSection({
           </div>
         </div>
 
-        {/* Sticky Visual Spotlight + Interactive Editorial Rows */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <div
-              data-cursor-label="Explore Service"
-              className="bg-[#0E0E10] border border-white/12 rounded-2xl overflow-hidden"
-            >
-              <div className="aspect-[4/3] overflow-hidden bg-neutral-900 relative">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeService.id}
-                    initial={{ clipPath: 'inset(10% 0% 10% 0%)', scale: 1.08, opacity: 0.7 }}
-                    animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1, opacity: 1 }}
-                    exit={{ opacity: 0.5, scale: 1.04 }}
-                    transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-full h-full"
-                  >
-                    <ResilientImage
-                      src={activeService.image}
-                      alt={activeService.imageAlt}
-                      className="w-full h-full object-cover"
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+        {/* Responsive 12-Column Bento Box Grid */}
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-4 sm:gap-5 auto-rows-fr"
+        >
+          {SERVICES.map((service) => {
+            const config = BENTO_LAYOUT[service.id] ?? {
+              spanClass: 'md:col-span-3 lg:col-span-4',
+              variant: 'standard',
+            };
+            const isActive = service.id === activeServiceId;
+            const showBackdropImage =
+              config.variant === 'hero-wide' || config.variant === 'visual-tall';
+            const showInsetThumb = config.variant === 'horizontal-wide';
 
-              <div className="p-6 sm:p-8 space-y-5">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.07em] text-white/55 tabular-nums">
-                    {activeService.index} · {activeService.engagementModel}
-                  </span>
-                  <ServiceIcon id={activeService.id} />
-                </div>
-
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeService.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                    className="space-y-4"
-                  >
-                    <h3 className="font-display text-2xl font-semibold tracking-tight text-white">
-                      {activeService.title}
-                    </h3>
-
-                    <p className="text-sm text-white/70 leading-relaxed">
-                      {activeService.description}
-                    </p>
-
-                    <div className="pt-4 border-t border-white/10">
-                      <p className="text-[11px] uppercase tracking-[0.07em] text-white/45 mb-2">
-                        Core Deliverables
-                      </p>
-                      <p className="text-xs sm:text-sm text-white/80">
-                        {activeService.deliverables.join(' · ')}
-                      </p>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-
-                <div className="pt-3 flex flex-wrap items-center gap-6">
-                  <button
-                    type="button"
-                    onClick={() => setModalService(activeService)}
-                    className="group inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#00C2A8] pb-0.5 border-b border-[#00C2A8] hover:text-white hover:border-white transition-colors cursor-pointer"
-                  >
-                    <KineticText>EXPLORE SERVICE</KineticText>
-                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onInquireService(activeService.title)}
-                    className="group inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/80 pb-0.5 border-b border-white/30 hover:text-[#00C2A8] hover:border-[#00C2A8] transition-colors cursor-pointer"
-                  >
-                    <KineticText>START PROJECT</KineticText>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Interactive Numbered Service Rows */}
-          <div ref={listRef} className="lg:col-span-7 border-t border-white/12">
-            {SERVICES.map((service) => {
-              const isActive = service.id === activeService.id;
-              return (
-                <div
-                  key={service.id}
-                  data-service-row
-                  onMouseEnter={() => onSelectActiveService(service.id)}
-                  className={`group border-b border-white/12 py-6 sm:py-7 transition-all duration-200 ${
-                    isActive ? 'bg-white/[0.04] px-5 -mx-5 rounded-xl' : 'hover:bg-white/[0.02]'
+            return (
+              <article
+                key={service.id}
+                data-bento-card
+                onMouseEnter={() => onSelectActiveService(service.id)}
+                onClick={() => onSelectActiveService(service.id)}
+                className={`${config.spanClass} group relative overflow-hidden rounded-2xl border p-6 sm:p-7 flex flex-col justify-between gap-6 cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 ${isActive
+                    ? 'bg-[#101214] border-[#00C2A8]/55 shadow-[0_12px_36px_rgba(0,194,168,0.08)]'
+                    : 'bg-[#0E0E10] border-white/12 hover:border-[#00C2A8]/40 hover:bg-[#121316]'
                   }`}
+              >
+                {/* Subtle Editorial Background Visual on Featured Bento Cards */}
+                {showBackdropImage && (
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                    <ResilientImage
+                      src={service.image}
+                      alt={service.imageAlt}
+                      loading="lazy"
+                      className="w-full h-full object-cover opacity-20 group-hover:opacity-30 group-hover:scale-[1.03] transition-all duration-500 ease-out"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/85 to-[#050505]/55" />
+                  </div>
+                )}
+
+                {/* Top Meta Bar: Index + Icon */}
+                <div className="relative z-10 flex items-center justify-between gap-4">
+                  <span
+                    className={`font-mono text-[11px] uppercase tracking-[0.08em] tabular-nums transition-colors ${isActive ? 'text-[#00C2A8]' : 'text-white/50 group-hover:text-[#00C2A8]'
+                      }`}
+                  >
+                    {service.index} · {service.engagementModel}
+                  </span>
+                  <span className="w-8 h-8 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0 group-hover:border-[#00C2A8]/40 transition-colors">
+                    <ServiceIcon id={service.id} />
+                  </span>
+                </div>
+
+                {/* Middle Content + Optional Horizontal Thumbnail */}
+                <div
+                  className={`relative z-10 flex ${showInsetThumb ? 'flex-col sm:flex-row sm:items-center gap-5' : 'flex-col gap-3'
+                    }`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex-1 space-y-2.5">
+                    <h3
+                      className={`font-display font-semibold tracking-tight leading-[1.15] transition-colors ${config.variant === 'hero-wide'
+                          ? 'text-2xl sm:text-3xl'
+                          : 'text-xl sm:text-[1.35rem]'
+                        } ${isActive ? 'text-[#00C2A8]' : 'text-white group-hover:text-[#00C2A8]'}`}
+                    >
+                      {service.title}
+                    </h3>
+                    <p className="text-sm text-white/68 leading-relaxed max-w-xl">
+                      {service.shortTagline}
+                    </p>
+                  </div>
+
+                  {showInsetThumb && (
+                    <div className="w-full sm:w-36 aspect-[16/10] sm:aspect-[4/3] rounded-xl overflow-hidden border border-white/10 bg-neutral-900 shrink-0">
+                      <ResilientImage
+                        src={service.image}
+                        alt={service.imageAlt}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Bottom Deliverables Pills + Actions */}
+                <div className="relative z-10 space-y-4 pt-4 border-t border-white/10">
+                  {(config.variant === 'hero-wide' || config.variant === 'horizontal-wide') && (
+                    <div className="flex flex-wrap gap-2">
+                      {service.deliverables.slice(0, 3).map((item) => (
+                        <span
+                          key={item}
+                          className="text-[11px] text-white/70 bg-white/[0.04] border border-white/10 rounded-full px-3 py-1"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-4">
                     <button
                       type="button"
-                      onClick={() => onSelectActiveService(service.id)}
-                      className="text-left flex-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C2A8]"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectActiveService(service.id);
+                        setModalService(service);
+                      }}
+                      aria-label={`Explore ${service.title}`}
+                      className="group/btn inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#00C2A8] pb-0.5 border-b border-[#00C2A8] hover:text-white hover:border-white transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <div className="flex items-baseline gap-4">
-                        <span
-                          className={`font-mono text-xs tabular-nums transition-colors ${
-                            isActive ? 'text-[#00C2A8] font-medium' : 'text-white/45'
-                          }`}
-                        >
-                          {service.index}
-                        </span>
-                        <h3
-                          className={`font-display text-xl sm:text-2xl font-semibold tracking-tight transition-transform duration-200 ${
-                            isActive
-                              ? 'text-[#00C2A8] translate-x-1.5'
-                              : 'text-white group-hover:translate-x-1.5 group-hover:text-[#00C2A8]'
-                          }`}
-                        >
-                          {service.title}
-                        </h3>
-                      </div>
-                      <p className="mt-2 pl-8 text-sm text-white/60 leading-relaxed max-w-xl">
-                        {service.shortTagline}
-                      </p>
+                      <KineticText>EXPLORE</KineticText>
+                      <ArrowUpRight
+                        className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
                     </button>
 
-                    <div className="pl-8 sm:pl-0 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectActiveService(service.id);
-                          setModalService(service);
-                        }}
-                        aria-label={`Explore ${service.title}`}
-                        className="group/btn inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.07em] text-white/75 hover:text-[#00C2A8] pb-0.5 border-b border-white/25 hover:border-[#00C2A8] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        <KineticText>EXPLORE</KineticText>
-                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectActiveService(service.id);
+                        onInquireService(service.title);
+                      }}
+                      className="text-[11px] font-medium uppercase tracking-[0.08em] text-white/70 hover:text-[#00C2A8] pb-0.5 border-b border-white/25 hover:border-[#00C2A8] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <KineticText>START PROJECT</KineticText>
+                    </button>
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              </article>
+            );
+          })}
         </div>
       </div>
 

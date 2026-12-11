@@ -8,11 +8,12 @@ import { BrandWordmark } from './BrandWordmark';
 interface FooterProps {
   onNavigateSection: (sectionId: string) => void;
   onSelectServiceFromFooter: (serviceId: string) => void;
+  onNavigateWebCreator?: () => void;
 }
 
 type LegalDoc = 'privacy' | 'terms' | null;
 
-export function Footer({ onNavigateSection, onSelectServiceFromFooter }: FooterProps) {
+export function Footer({ onNavigateSection, onSelectServiceFromFooter, onNavigateWebCreator }: FooterProps) {
   const footerRef = useRef<HTMLElement>(null);
   const footerInnerRef = useRef<HTMLDivElement>(null);
   const [legalDoc, setLegalDoc] = useState<LegalDoc>(null);
@@ -156,6 +157,15 @@ export function Footer({ onNavigateSection, onSelectServiceFromFooter }: FooterP
                 <li>
                   <button
                     type="button"
+                    onClick={() => onNavigateSection('about')}
+                    className="hover:text-[#00C2A8] transition-colors cursor-pointer"
+                  >
+                    About Us
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
                     onClick={() => onNavigateSection('studio')}
                     className="hover:text-[#00C2A8] transition-colors cursor-pointer"
                   >
@@ -252,6 +262,17 @@ export function Footer({ onNavigateSection, onSelectServiceFromFooter }: FooterP
                     Voices
                   </button>
                 </li>
+                {onNavigateWebCreator && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onNavigateWebCreator}
+                      className="hover:text-[#00C2A8] transition-colors cursor-pointer"
+                    >
+                      Web Creator
+                    </button>
+                  </li>
+                )}
               </ul>
             </div>
 

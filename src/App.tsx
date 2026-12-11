@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { MotionConfig } from 'motion/react';
 import { BrandStorySection } from './components/BrandStorySection';
+import { AboutUsSection } from './components/AboutUsSection';
 import { CinematicHeroSequence } from './components/CinematicHeroSequence';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
@@ -20,6 +21,7 @@ import { IntroLoader } from './components/motion/IntroLoader';
 import { PageTransitionCurtain } from './components/motion/PageTransitionCurtain';
 import { SearchPanel } from './components/SearchPanel';
 import { AssistantView } from './components/AssistantView';
+import { WebCreatorExperience } from './components/web-creator/WebCreatorExperience';
 import { SERVICES } from './data/siteContent';
 import { ScrollTrigger, gsap } from './utils/gsapSetup';
 import { shouldShowIntroLoader } from './utils/motionConfig';
@@ -28,6 +30,7 @@ const SECTION_LABELS: Record<string, string> = {
   hero: 'Home',
   'digital-hero': 'Digital Reality',
   impact: 'Impact',
+  about: 'About Us',
   projects: 'Projects',
   services: 'Services',
   programs: 'Programs',
@@ -82,10 +85,11 @@ export default function App() {
   }, []);
 
   const isAiRoute = currentPath.startsWith('/ai');
+  const isWebCreatorRoute = currentPath.startsWith('/web-creator');
 
-  // Lock outer window scroll when in full-screen AI consultation interface
+  // Lock outer window scroll when in full-screen AI consultation or Web Creator interface
   useEffect(() => {
-    if (isAiRoute) {
+    if (isAiRoute || isWebCreatorRoute) {
       const prevBodyOverflow = document.body.style.overflow;
       const prevHtmlOverflow = document.documentElement.style.overflow;
       document.body.style.overflow = 'hidden';
@@ -95,11 +99,11 @@ export default function App() {
         document.documentElement.style.overflow = prevHtmlOverflow;
       };
     }
-  }, [isAiRoute]);
+  }, [isAiRoute, isWebCreatorRoute]);
 
   // Sync Lenis smooth scroll with GSAP ScrollTrigger
   useEffect(() => {
-    if (isAiRoute || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (isAiRoute || isWebCreatorRoute || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
@@ -123,7 +127,7 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isAiRoute, isWebCreatorRoute]);
 
   useEffect(() => {
     return () => {
@@ -224,6 +228,12 @@ export default function App() {
     [jumpToSection],
   );
 
+  if (isWebCreatorRoute) {
+    return (
+      <WebCreatorExperience onBackToHome={() => navigateTo('/')} />
+    );
+  }
+
   if (isAiRoute) {
     const params = new URLSearchParams(currentSearch);
     const initialQuery = params.get('query') || params.get('q');
@@ -250,6 +260,7 @@ export default function App() {
           onOpenMenu={() => setMenuOpen(true)}
           menuOpen={menuOpen}
           onOpenSearch={() => setSearchPanelOpen(true)}
+          onNavigateWebCreator={() => navigateTo('/web-creator')}
         />
 
         <SearchPanel
@@ -265,6 +276,7 @@ export default function App() {
           isOpen={menuOpen}
           onClose={() => setMenuOpen(false)}
           onNavigateSection={(id) => jumpToSection(id, true)}
+          onNavigateWebCreator={() => navigateTo('/web-creator')}
         />
 
         <main>
@@ -278,6 +290,11 @@ export default function App() {
           <ImpactSection onViewResults={() => jumpToSection('projects', false)} />
 
           <BrandStorySection introComplete={introComplete} />
+
+          <AboutUsSection
+            onExploreServices={() => jumpToSection('services', false)}
+            onStartConversation={() => jumpToSection('contact', false)}
+          />
 
           <ProjectsSection onStartProjectInquiry={handleStartProjectFromCase} />
 
@@ -306,6 +323,7 @@ export default function App() {
         <Footer
           onNavigateSection={(id) => jumpToSection(id, true)}
           onSelectServiceFromFooter={handleSelectServiceFromFooter}
+          onNavigateWebCreator={() => navigateTo('/web-creator')}
         />
       </div>
     </MotionConfig>

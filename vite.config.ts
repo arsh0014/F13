@@ -9,57 +9,110 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Embedded API middleware for /api/chat
+      // Embedded API middleware for /api/chat and /api/web-creator
       {
         name: 'api-chat-dev-server',
         configureServer(server) {
-          server.middlewares.use('/api/chat', async (req, res, next) => {
-            if (req.method !== 'POST') {
+          const registerPostApi = (
+            route: string,
+            modulePath: string,
+            exportName: string
+          ) => {
+            server.middlewares.use(route, async (req, res, next) => {
+              if (req.method !== 'POST') {
+                return next();
+              }
+
+              try {
+                let bodyStr = '';
+                req.on('data', (chunk) => {
+                  bodyStr += chunk;
+                });
+
+                req.on('end', async () => {
+                  try {
+                    const body = JSON.parse(bodyStr || '{}');
+                    const mod = await server.ssrLoadModule(modulePath);
+                    const webResponse: Response = await mod[exportName](body);
+
+                    res.statusCode = webResponse.status;
+                    webResponse.headers.forEach((val, key) => {
+                      res.setHeader(key, val);
+                    });
+
+                    if (webResponse.body) {
+                      const reader = webResponse.body.getReader();
+                      while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) {
+                          res.end();
+                          break;
+                        }
+                        res.write(value);
+                      }
+                    } else {
+                      res.end();
+                    }
+                  } catch (err: any) {
+                    console.error('API middleware error:', err);
+                    res.statusCode = 500;
+                    res.setHeader('Content-Type', 'application/json');
+                    res.end(JSON.stringify({ error: err?.message || 'Server error' }));
+                  }
+                });
+              } catch (err: any) {
+                console.error('Request read error:', err);
+                res.statusCode = 500;
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify({ error: err?.message || 'Server error' }));
+              }
+            });
+          };
+
+          registerPostApi('/api/chat', '/src/api/chatHandler.ts', 'handleChatApi');
+          registerPostApi('/api/web-creator', '/src/api/webCreatorHandler.ts', 'handleWebCreatorApi');
+
+          server.middlewares.use('/api/web-creator-asset', async (req, res, next) => {
+            if (req.method !== 'GET') {
               return next();
             }
-
             try {
-              let bodyStr = '';
-              req.on('data', (chunk) => {
-                bodyStr += chunk;
+              const reqUrl = new URL(req.url || '/', 'http://localhost');
+              const targetUrl = reqUrl.searchParams.get('url') || '';
+              const refUrl = reqUrl.searchParams.get('ref') || undefined;
+              const rangeHeader =
+                typeof req.headers.range === 'string' ? req.headers.range : undefined;
+              const { handleWebCreatorAssetApi } = await server.ssrLoadModule(
+                '/src/api/webCreatorHandler.ts'
+              );
+              const webResponse: Response = await handleWebCreatorAssetApi(
+                targetUrl,
+                refUrl,
+                rangeHeader
+              );
+
+              res.statusCode = webResponse.status;
+              webResponse.headers.forEach((val, key) => {
+                res.setHeader(key, val);
               });
 
-              req.on('end', async () => {
-                try {
-                  const body = JSON.parse(bodyStr || '{}');
-                  const { handleChatApi } = await server.ssrLoadModule('/src/api/chatHandler.ts');
-                  const webResponse = await handleChatApi(body);
-
-                  res.statusCode = webResponse.status;
-                  webResponse.headers.forEach((val, key) => {
-                    res.setHeader(key, val);
-                  });
-
-                  if (webResponse.body) {
-                    const reader = webResponse.body.getReader();
-                    while (true) {
-                      const { done, value } = await reader.read();
-                      if (done) {
-                        res.end();
-                        break;
-                      }
-                      res.write(value);
-                    }
-                  } else {
+              if (webResponse.body) {
+                const reader = webResponse.body.getReader();
+                while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) {
                     res.end();
+                    break;
                   }
-                } catch (err: any) {
-                  console.error('API middleware error:', err);
-                  res.statusCode = 500;
-                  res.setHeader('Content-Type', 'application/json');
-                  res.end(JSON.stringify({ error: err?.message || 'Server error' }));
+                  res.write(value);
                 }
-              });
+              } else {
+                res.end();
+              }
             } catch (err: any) {
-              console.error('Request read error:', err);
+              console.error('Asset proxy error:', err);
               res.statusCode = 500;
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ error: err?.message || 'Server error' }));
+              res.end('Asset proxy error');
             }
           });
         },
