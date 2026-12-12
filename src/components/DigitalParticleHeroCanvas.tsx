@@ -361,8 +361,21 @@ export function DigitalParticleHeroCanvas({
     let frameId = 0;
     let disposed = false;
     let contextLost = false;
+    let inViewport = true;
+    let renderedOnce = false;
     let lastTime = performance.now();
     let elapsed = 0.8;
+
+    const visibilityObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              inViewport = Boolean(entries[0]?.isIntersecting);
+            },
+            { rootMargin: '150px 0px', threshold: 0.01 },
+          )
+        : null;
+    visibilityObserver?.observe(mount);
 
     const handleContextLost = (e: Event) => {
       e.preventDefault();
@@ -428,7 +441,8 @@ export function DigitalParticleHeroCanvas({
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
-      if (!prefersReduced && activeRef.current && !contextLost) {
+      if (!prefersReduced && activeRef.current && !contextLost && (inViewport || !renderedOnce)) {
+        renderedOnce = true;
         elapsed += dt;
         applyFrame(dt);
         renderer.render(scene, camera);
@@ -457,6 +471,7 @@ export function DigitalParticleHeroCanvas({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       resizeObserver?.disconnect();
+      visibilityObserver?.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
 

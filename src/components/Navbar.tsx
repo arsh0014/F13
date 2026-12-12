@@ -27,9 +27,13 @@ export function Navbar({
   const [bottomOverDark, setBottomOverDark] = useState(false);
 
   useEffect(() => {
+    let rafId = 0;
+
     const sampleSurfaceTheme = () => {
+      rafId = 0;
       const y = window.scrollY;
-      setScrolled(y > 48);
+      const nextScrolled = y > 48;
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
 
       const darkSections = document.querySelectorAll<HTMLElement>('[data-nav-theme="dark"]');
       const topProbeY = 32;
@@ -51,18 +55,24 @@ export function Navbar({
         }
       });
 
-      setTopOverDark(isTopDark);
-      setBottomOverDark(isBottomDark);
+      setTopOverDark((prev) => (prev === isTopDark ? prev : isTopDark));
+      setBottomOverDark((prev) => (prev === isBottomDark ? prev : isBottomDark));
+    };
+
+    const scheduleSample = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(sampleSurfaceTheme);
     };
 
     sampleSurfaceTheme();
-    window.addEventListener('scroll', sampleSurfaceTheme, { passive: true });
-    window.addEventListener('resize', sampleSurfaceTheme, { passive: true });
-    window.addEventListener('arkon:nav-theme-sync', sampleSurfaceTheme);
+    window.addEventListener('scroll', scheduleSample, { passive: true });
+    window.addEventListener('resize', scheduleSample, { passive: true });
+    window.addEventListener('arkon:nav-theme-sync', scheduleSample);
     return () => {
-      window.removeEventListener('scroll', sampleSurfaceTheme);
-      window.removeEventListener('resize', sampleSurfaceTheme);
-      window.removeEventListener('arkon:nav-theme-sync', sampleSurfaceTheme);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleSample);
+      window.removeEventListener('resize', scheduleSample);
+      window.removeEventListener('arkon:nav-theme-sync', scheduleSample);
     };
   }, []);
 
@@ -107,11 +117,10 @@ export function Navbar({
           {/* Center Inline Small Uppercase Nav (visible at top hero, collapses into MENU after scroll) */}
           <nav
             aria-label="Primary navigation"
-            className={`hidden lg:flex items-center gap-6 xl:gap-8 transition-all duration-300 ${
-              scrolled
+            className={`hidden lg:flex items-center gap-6 xl:gap-8 transition-all duration-300 ${scrolled
                 ? 'opacity-0 -translate-y-2 pointer-events-none'
                 : 'opacity-100 translate-y-0 pointer-events-auto'
-            }`}
+              }`}
           >
             {HEADER_NAV_ITEMS.map((item) => (
               <a
@@ -169,9 +178,8 @@ export function Navbar({
               onClick={onOpenMenu}
               aria-expanded={menuOpen}
               aria-label="Open navigation menu"
-              className={`group inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.07em] pb-0.5 border-b cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C2A8] ${
-                scrolled ? 'lg:inline-flex' : 'lg:hidden'
-              } ${borderTone}`}
+              className={`group inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.07em] pb-0.5 border-b cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C2A8] ${scrolled ? 'lg:inline-flex' : 'lg:hidden'
+                } ${borderTone}`}
             >
               <KineticText>MENU</KineticText>
             </button>
@@ -184,15 +192,13 @@ export function Navbar({
         type="button"
         onClick={() => onNavigateSection('hero')}
         aria-label="Back to top"
-        className={`fixed bottom-5 right-5 sm:bottom-7 sm:right-10 z-30 hidden sm:inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.08em] pb-0.5 border-b cursor-pointer transition-all duration-300 ${
-          bottomOverDark
+        className={`fixed bottom-5 right-5 sm:bottom-7 sm:right-10 z-30 hidden sm:inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.08em] pb-0.5 border-b cursor-pointer transition-all duration-300 ${bottomOverDark
             ? 'text-white/80 hover:text-[#00C2A8] border-white/45 hover:border-[#00C2A8]'
             : 'text-[#0A0A0A]/80 hover:text-[#008774] border-[#0A0A0A]/45 hover:border-[#008774]'
-        } ${
-          scrolled && !menuOpen
+          } ${scrolled && !menuOpen
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-3 pointer-events-none'
-        }`}
+          }`}
       >
         <span>BACK TO TOP</span>
         <ArrowUp className="w-3 h-3" aria-hidden="true" />

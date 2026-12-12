@@ -296,7 +296,7 @@ export function ProjectsSection({ onStartProjectInquiry }: ProjectsSectionProps)
               onPointerUp={handleReelPointerEnd}
               onPointerCancel={handleReelPointerEnd}
               onPointerLeave={handleReelPointerEnd}
-              className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory cursor-grab active:cursor-grabbing select-none"
+              className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory touch-pan-y cursor-grab active:cursor-grabbing select-none"
             >
               {visibleProjects.map((project) => (
                 <article
@@ -346,7 +346,7 @@ export function ProjectsSection({ onStartProjectInquiry }: ProjectsSectionProps)
             className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-14 lg:gap-x-10 lg:gap-y-16"
           >
             <AnimatePresence mode="popLayout">
-              {visibleProjects.map((project) => (
+              {visibleProjects.map((project, idx) => (
                 <motion.article
                   layout
                   key={project.id}
@@ -361,12 +361,17 @@ export function ProjectsSection({ onStartProjectInquiry }: ProjectsSectionProps)
                     data-cursor-label="Explore Project"
                     onClick={() => openProjectModal(project)}
                     aria-label={`Inspect ${project.title} concept case study`}
-                    className="relative w-full aspect-[16/11] rounded-2xl overflow-hidden bg-neutral-900 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00C2A8]"
+                    className="relative w-full aspect-[16/11] rounded-2xl overflow-hidden border border-white/10 group-hover:border-[#00C2A8]/45 bg-neutral-900 text-left transition-colors duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00C2A8]"
                   >
-                    <ImageMaskReveal direction="center" parallax className="w-full h-full">
+                    <ImageMaskReveal
+                      direction={idx % 2 === 0 ? 'left' : 'center'}
+                      parallax
+                      className="w-full h-full"
+                    >
                       <ResilientImage
                         src={project.image}
                         alt={project.imageAlt}
+                        loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       />
                     </ImageMaskReveal>

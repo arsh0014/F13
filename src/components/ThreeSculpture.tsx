@@ -10,22 +10,35 @@ interface ThreeSculptureProps {
 export function ThreeSculpture({ active = true }: ThreeSculptureProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef(0.5);
+  const inViewportRef = useRef(false);
   const [nearViewport, setNearViewport] = useState(false);
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
-    const observer = new IntersectionObserver(
+    const nearObserver = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           setNearViewport(true);
-          observer.disconnect();
+          nearObserver.disconnect();
         }
       },
       { rootMargin: '900px 0px' },
     );
-    observer.observe(mount);
-    return () => observer.disconnect();
+    nearObserver.observe(mount);
+
+    const activeObserver = new IntersectionObserver(
+      (entries) => {
+        inViewportRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { rootMargin: '150px 0px', threshold: 0.01 },
+    );
+    activeObserver.observe(mount);
+
+    return () => {
+      nearObserver.disconnect();
+      activeObserver.disconnect();
+    };
   }, []);
 
   // Scroll-linked progress tracker (detached from WebGL initialization lifecycle)
@@ -295,6 +308,7 @@ export function ThreeSculpture({ active = true }: ThreeSculptureProps) {
 
     let frameId = 0;
     let disposed = false;
+    let renderedInitial = false;
     let lastTime = performance.now();
     let elapsed = 0;
     let extraAngle = 0;
@@ -324,40 +338,44 @@ export function ThreeSculpture({ active = true }: ThreeSculptureProps) {
       const now = performance.now();
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
-      elapsed += dt;
 
-      if (!prefersReduced) {
-        pointer.currentX = THREE.MathUtils.damp(pointer.currentX, pointer.targetX, 5, dt);
-        pointer.currentY = THREE.MathUtils.damp(pointer.currentY, pointer.targetY, 5, dt);
-        impulseSpin = THREE.MathUtils.damp(impulseSpin, 0, 2.4, dt);
-        extraAngle += impulseSpin * dt;
-        scrollDamped = THREE.MathUtils.damp(scrollDamped, scrollProgressRef.current, 4.5, dt);
+      if (inViewportRef.current || prefersReduced || !renderedInitial) {
+        renderedInitial = true;
+        elapsed += dt;
 
-        const targetEmissive = hoveredMesh === coreMesh ? 0.52 : 0.08 + impulseSpin * 0.08;
-        coreEmissiveBoost = THREE.MathUtils.damp(coreEmissiveBoost, targetEmissive, 8, dt);
-        cobaltGlassMat.emissiveIntensity = coreEmissiveBoost;
+        if (!prefersReduced) {
+          pointer.currentX = THREE.MathUtils.damp(pointer.currentX, pointer.targetX, 5, dt);
+          pointer.currentY = THREE.MathUtils.damp(pointer.currentY, pointer.targetY, 5, dt);
+          impulseSpin = THREE.MathUtils.damp(impulseSpin, 0, 2.4, dt);
+          extraAngle += impulseSpin * dt;
+          scrollDamped = THREE.MathUtils.damp(scrollDamped, scrollProgressRef.current, 4.5, dt);
 
-        const ringHover = hoveredMesh === ringMesh1 || hoveredMesh === ringMesh2;
-        titaniumMat.emissive.setHex(ringHover ? 0x00c2a8 : 0x000000);
-        titaniumMat.emissiveIntensity = ringHover ? 0.24 : 0;
+          const targetEmissive = hoveredMesh === coreMesh ? 0.52 : 0.08 + impulseSpin * 0.08;
+          coreEmissiveBoost = THREE.MathUtils.damp(coreEmissiveBoost, targetEmissive, 8, dt);
+          cobaltGlassMat.emissiveIntensity = coreEmissiveBoost;
 
-        // Scroll-linked orbital breathing & core elevation
-        const spread = (scrollDamped - 0.5) * 0.7;
-        coreMesh.position.y = Math.sin(elapsed * 0.8) * 0.06 + spread * 0.28;
-        ringMesh1.position.z = spread * 0.35;
-        ringMesh2.position.z = -spread * 0.35;
+          const ringHover = hoveredMesh === ringMesh1 || hoveredMesh === ringMesh2;
+          titaniumMat.emissive.setHex(ringHover ? 0x00c2a8 : 0x000000);
+          titaniumMat.emissiveIntensity = ringHover ? 0.24 : 0;
 
-        coreMesh.rotation.y = elapsed * 0.35 + extraAngle * 1.15;
-        coreMesh.rotation.x = Math.sin(elapsed * 0.5) * 0.18;
-        frameMesh.rotation.y = -elapsed * 0.22 - extraAngle * 0.6;
-        ringMesh1.rotation.z = elapsed * 0.28 + extraAngle * 0.75;
-        ringMesh2.rotation.z = -elapsed * 0.2 - extraAngle * 0.55;
+          // Scroll-linked orbital breathing & core elevation
+          const spread = (scrollDamped - 0.5) * 0.7;
+          coreMesh.position.y = Math.sin(elapsed * 0.8) * 0.06 + spread * 0.28;
+          ringMesh1.position.z = spread * 0.35;
+          ringMesh2.position.z = -spread * 0.35;
 
-        sculptureGroup.rotation.y = pointer.currentX + pointer.dragOffsetX + spread * 0.35;
-        sculptureGroup.rotation.x = pointer.currentY + pointer.dragOffsetY;
+          coreMesh.rotation.y = elapsed * 0.35 + extraAngle * 1.15;
+          coreMesh.rotation.x = Math.sin(elapsed * 0.5) * 0.18;
+          frameMesh.rotation.y = -elapsed * 0.22 - extraAngle * 0.6;
+          ringMesh1.rotation.z = elapsed * 0.28 + extraAngle * 0.75;
+          ringMesh2.rotation.z = -elapsed * 0.2 - extraAngle * 0.55;
+
+          sculptureGroup.rotation.y = pointer.currentX + pointer.dragOffsetX + spread * 0.35;
+          sculptureGroup.rotation.x = pointer.currentY + pointer.dragOffsetY;
+        }
+
+        renderer.render(scene, camera);
       }
-
-      renderer.render(scene, camera);
 
       if (prefersReduced) return;
       if (isSoftwareGl) {

@@ -9,6 +9,8 @@ import vmwareLogo from '../assets/partners/vmware.png';
 import { ScrollTrigger, gsap } from '../utils/gsapSetup';
 import { computeScrollWipeState } from '../utils/particleWaveConfig';
 import { DigitalParticleHeroCanvas } from './DigitalParticleHeroCanvas';
+import { IndiaMap3D } from './IndiaMap3D';
+import { MagneticButton } from './MagneticButton';
 import { KineticText } from './motion/KineticLink';
 import { SplitText } from './motion/SplitText';
 
@@ -47,7 +49,7 @@ export function CinematicHeroSequence({
   const whiteContentRef = useRef<HTMLDivElement>(null);
   const whiteStatsRef = useRef<HTMLDivElement>(null);
   const whiteLeadRef = useRef<HTMLParagraphElement>(null);
-  const whiteCtaRef = useRef<HTMLButtonElement>(null);
+  const whiteCtaWrapRef = useRef<HTMLDivElement>(null);
 
   const blackLayerRef = useRef<HTMLElement>(null);
   const blackEdgeLineRef = useRef<HTMLDivElement>(null);
@@ -115,7 +117,7 @@ export function CinematicHeroSequence({
     }
   }, []);
 
-  // White Editorial opening staggered entrance
+  // White Editorial opening choreographed entrance: Headline -> Masked Lead -> Magnetic CTA
   useEffect(() => {
     if (!introComplete) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -125,17 +127,29 @@ export function CinematicHeroSequence({
       if (whiteLeadRef.current) {
         tl.fromTo(
           whiteLeadRef.current,
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.58, ease: 'power3.out' },
-          0.18,
+          { y: 18, opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' },
+          {
+            y: 0,
+            opacity: 1,
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 0.66,
+            ease: 'power3.out',
+          },
+          0.34,
         );
       }
-      if (whiteCtaRef.current) {
+      if (whiteCtaWrapRef.current) {
         tl.fromTo(
-          whiteCtaRef.current,
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' },
-          0.26,
+          whiteCtaWrapRef.current,
+          { y: 14, opacity: 0, scale: 0.96 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.54,
+            ease: 'power3.out',
+          },
+          0.46,
         );
       }
       if (whiteStatsRef.current) {
@@ -144,7 +158,7 @@ export function CinematicHeroSequence({
           cols,
           { y: 20, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.52, stagger: 0.06, ease: 'power3.out' },
-          0.3,
+          0.48,
         );
       }
     }, whiteLayerRef);
@@ -182,10 +196,10 @@ export function CinematicHeroSequence({
       const trigger = ScrollTrigger.create({
         trigger: wrapper,
         start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * 1.15)}`,
+        end: () => `+=${Math.round(window.innerHeight * 0.92)}`,
         pin: stage,
         pinSpacing: true,
-        scrub: 0.35,
+        scrub: true,
         invalidateOnRefresh: true,
         onRefresh: (self) => {
           pinEndScrollRef.current = self.end;
@@ -247,14 +261,17 @@ export function CinematicHeroSequence({
             }}
           />
 
+          {/* Solid 3D Extruded India Map positioned centrally behind existing hero content */}
+          <IndiaMap3D ready={introComplete} wipeProgressRef={wipeProgressRef} />
+
           <div
             ref={whiteContentRef}
-            className="relative z-10 max-w-[1360px] w-full mx-auto flex-1 flex flex-col justify-center items-center will-change-transform"
+            className="pointer-events-none relative z-10 max-w-[1360px] w-full mx-auto flex-1 flex flex-col justify-center items-center will-change-transform"
           >
             {/* Center Oversized Editorial Statement */}
-            <div className="text-center flex flex-col items-center max-w-4xl mx-auto my-auto py-6">
+            <div className="pointer-events-none text-center flex flex-col items-center max-w-4xl mx-auto my-auto py-6">
               <h1
-                className="font-display font-semibold tracking-[-0.045em] text-[#0A0A0A] leading-[0.94] [text-wrap:balance]"
+                className="pointer-events-auto font-display font-semibold tracking-[-0.045em] text-[#0A0A0A] leading-[0.94] [text-wrap:balance]"
                 style={{ fontSize: 'clamp(2.55rem, 6.8vw, 6.45rem)' }}
               >
                 <SplitText
@@ -263,7 +280,9 @@ export function CinematicHeroSequence({
                   mode="words"
                   triggerOnScroll={false}
                   ready={introComplete}
-                  delay={0.04}
+                  delay={0.08}
+                  stagger={0.032}
+                  duration={0.66}
                   className="block"
                 />
                 <SplitText
@@ -272,7 +291,9 @@ export function CinematicHeroSequence({
                   mode="words"
                   triggerOnScroll={false}
                   ready={introComplete}
-                  delay={0.09}
+                  delay={0.16}
+                  stagger={0.032}
+                  duration={0.68}
                   className="block"
                 />
                 <SplitText
@@ -282,26 +303,31 @@ export function CinematicHeroSequence({
                   mode="words"
                   triggerOnScroll={false}
                   ready={introComplete}
-                  delay={0.14}
+                  delay={0.25}
+                  stagger={0.035}
+                  duration={0.7}
                   className="block"
                 />
               </h1>
 
               <p
                 ref={whiteLeadRef}
-                className="mt-5 sm:mt-6 text-sm sm:text-base lg:text-[17px] text-[#404040] max-w-xl mx-auto leading-relaxed will-change-transform"
+                className="pointer-events-auto mt-5 sm:mt-6 text-sm sm:text-base lg:text-[17px] text-[#404040] max-w-xl mx-auto leading-relaxed will-change-transform"
               >
                 We are an independent creative technology and IT consulting studio partnering
                 with ambitious leaders to engineer resilient systems, intelligent platforms, and
                 enduring digital experiences.
               </p>
 
-              <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-6">
-                <button
-                  ref={whiteCtaRef}
-                  type="button"
-                  data-testid="white-hero-cta"
+              <div
+                ref={whiteCtaWrapRef}
+                className="pointer-events-auto mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-6 will-change-transform"
+              >
+                <MagneticButton
                   onClick={handleRevealDigitalStage}
+                  cursorLabel="Launch Stage"
+                  testId="white-hero-cta"
+                  strength={0.22}
                   className="group inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#0A0A0A] pb-1 border-b border-[#0A0A0A] hover:text-[#008774] hover:border-[#008774] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <KineticText>ENTER DIGITAL REALITY</KineticText>
@@ -309,7 +335,7 @@ export function CinematicHeroSequence({
                     className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
                     aria-hidden="true"
                   />
-                </button>
+                </MagneticButton>
               </div>
             </div>
           </div>

@@ -116,16 +116,17 @@ export function ServicesSection({
       const cards = grid.querySelectorAll('[data-bento-card]');
       gsap.fromTo(
         cards,
-        { y: 18, opacity: 0.92 },
+        { y: 24, clipPath: 'inset(8% 0% 0% 0%)', opacity: 0.4 },
         {
           y: 0,
+          clipPath: 'inset(0% 0% 0% 0%)',
           opacity: 1,
-          duration: 0.48,
-          stagger: 0.035,
+          duration: 0.62,
+          stagger: 0.045,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: grid,
-            start: 'top 94%',
+            start: 'top 92%',
             once: true,
           },
         },
@@ -295,6 +296,12 @@ export function ServicesSection({
                     </button>
                   </div>
                 </div>
+
+                {/* Animated hover accent border along card base */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#00C2A8] to-transparent origin-center scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                />
               </article>
             );
           })}

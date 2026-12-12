@@ -17,14 +17,12 @@ import { StudioSection } from './components/StudioSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { WhyUsSection } from './components/WhyUsSection';
 import { CustomCursor } from './components/motion/CustomCursor';
-import { IntroLoader } from './components/motion/IntroLoader';
 import { PageTransitionCurtain } from './components/motion/PageTransitionCurtain';
 import { SearchPanel } from './components/SearchPanel';
 import { AssistantView } from './components/AssistantView';
 import { WebCreatorExperience } from './components/web-creator/WebCreatorExperience';
 import { SERVICES } from './data/siteContent';
 import { ScrollTrigger, gsap } from './utils/gsapSetup';
-import { shouldShowIntroLoader } from './utils/motionConfig';
 
 const SECTION_LABELS: Record<string, string> = {
   hero: 'Home',
@@ -43,14 +41,10 @@ const SECTION_LABELS: Record<string, string> = {
 
 export default function App() {
   const lenisRef = useRef<Lenis | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const transitionTimerRef = useRef<number | null>(null);
 
-  const [showLoader, setShowLoader] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return shouldShowIntroLoader(reduced, window.location.search);
-  });
-  const [introComplete, setIntroComplete] = useState<boolean>(() => !showLoader);
+  const introComplete = true;
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [curtainActive, setCurtainActive] = useState(false);
@@ -101,16 +95,17 @@ export default function App() {
     }
   }, [isAiRoute, isWebCreatorRoute]);
 
-  // Sync Lenis smooth scroll with GSAP ScrollTrigger
+  // Sync single responsive Lenis instance with GSAP ScrollTrigger for immediate touchpad control
   useEffect(() => {
     if (isAiRoute || isWebCreatorRoute || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
     const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.14,
       smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.2,
     });
     lenisRef.current = lenis;
 
@@ -122,12 +117,46 @@ export default function App() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    let refreshTimer: number | null = null;
+    const scheduleRefresh = () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        lenis.resize();
+        ScrollTrigger.refresh();
+      }, 160);
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && mainRef.current
+        ? new ResizeObserver(scheduleRefresh)
+        : null;
+    if (resizeObserver && mainRef.current) {
+      resizeObserver.observe(mainRef.current);
+    }
+
+    document.fonts?.ready?.then(() => {
+      scheduleRefresh();
+    });
+
     return () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      resizeObserver?.disconnect();
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, [isAiRoute, isWebCreatorRoute]);
+
+  // Pause Lenis cleanly while full-screen menu overlay is open without trapping scroll after close
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (menuOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [menuOpen]);
 
   useEffect(() => {
     return () => {
@@ -137,18 +166,10 @@ export default function App() {
     };
   }, []);
 
-  const handleLoaderComplete = useCallback(() => {
-    setShowLoader(false);
-    setIntroComplete(true);
-    window.requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
-  }, []);
-
   const handleScrollToY = useCallback((targetY: number) => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (lenisRef.current && !reducedMotion) {
-      lenisRef.current.scrollTo(targetY, { duration: 1.15 });
+      lenisRef.current.scrollTo(targetY, { duration: 0.9 });
     } else {
       window.scrollTo({ top: targetY, behavior: reducedMotion ? 'auto' : 'smooth' });
     }
@@ -194,6 +215,7 @@ export default function App() {
       transitionTimerRef.current = window.setTimeout(() => {
         setCurtainActive(false);
         window.requestAnimationFrame(() => {
+          lenisRef.current?.resize();
           ScrollTrigger.refresh();
         });
       }, 240);
@@ -250,8 +272,6 @@ export default function App() {
       <div className="min-h-screen bg-white text-[#0A0A0A] overflow-x-clip">
         <CustomCursor />
 
-        {showLoader && <IntroLoader onComplete={handleLoaderComplete} />}
-
         <PageTransitionCurtain isActive={curtainActive} targetLabel={curtainLabel} />
 
         <Navbar
@@ -279,7 +299,7 @@ export default function App() {
           onNavigateWebCreator={() => navigateTo('/web-creator')}
         />
 
-        <main>
+        <main ref={mainRef}>
           <CinematicHeroSequence
             introComplete={introComplete}
             menuOpen={menuOpen}

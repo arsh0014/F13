@@ -93,6 +93,25 @@ export interface AboutUsContent {
   expertisePillars: AboutExpertiseItem[];
 }
 
+export interface ConnectivityNode {
+  id: string;
+  code: string;
+  label: string;
+  regionTag: string;
+  lon: number;
+  lat: number;
+  topologyRole: string;
+  protocol: string;
+  resilienceNote: string;
+}
+
+export interface ConnectivityRoute {
+  id: string;
+  from: string;
+  to: string;
+  tier: 'primary' | 'secondary';
+}
+
 export const IMAGES = {
   heroStudio: '/src/assets/images/hero_architecture_studio_1794913543456.jpg',
   approachTeam: '/src/assets/images/approach_editorial_team_1794913544426.jpg',
@@ -111,7 +130,7 @@ export const IMAGES = {
 } as const;
 
 export const HEADER_NAV_ITEMS = [
-  { id: 'impact', label: 'IMPACT' },
+  { id: 'about', label: 'ABOUT US' },
   { id: 'projects', label: 'PROJECTS' },
   { id: 'services', label: 'SERVICES' },
   { id: 'programs', label: 'PROGRAMS' },
@@ -121,7 +140,7 @@ export const HEADER_NAV_ITEMS = [
 ] as const;
 
 export const MENU_NAV_ITEMS = [
-  { id: 'impact', index: '01', label: 'Impact', previewImage: IMAGES.archMonolith, tag: 'Clarity & Outcomes' },
+  { id: 'about', index: '01', label: 'About Us', previewImage: IMAGES.approachTeam, tag: 'Who We Are' },
   { id: 'projects', index: '02', label: 'Projects', previewImage: IMAGES.projectFintech, tag: 'Concept Portfolio' },
   { id: 'services', index: '03', label: 'Services', previewImage: IMAGES.laptopPlatform, tag: '10 Disciplines' },
   { id: 'programs', index: '04', label: 'Programs', previewImage: IMAGES.serviceSculpture, tag: 'Engagement Tracks' },
@@ -638,6 +657,110 @@ export const ABOUT_US_CONTENT: AboutUsContent = {
     },
   ],
 };
+
+export const ILLUSTRATIVE_CONNECTIVITY_NODES: ConnectivityNode[] = [
+  {
+    id: 'na-west',
+    code: 'US-W1',
+    label: 'North America West Zone',
+    regionTag: 'PACIFIC COMPUTE EDGE',
+    lon: -122.4,
+    lat: 37.7,
+    topologyRole: 'Distributed Edge Inference & Telemetry Ingress',
+    protocol: 'Anycast TLS 1.3 · Multi-AZ Mesh',
+    resilienceNote: 'Illustrative Pacific edge corridor showing low-jitter workload routing.',
+  },
+  {
+    id: 'na-east',
+    code: 'US-E1',
+    label: 'North America Atlantic Zone',
+    regionTag: 'TRANSATLANTIC BACKBONE',
+    lon: -74.0,
+    lat: 40.7,
+    topologyRole: 'High-Throughput Core API & Replication Cluster',
+    protocol: 'Zero-Trust mTLS · Active-Active Sync',
+    resilienceNote: 'Illustrative Atlantic bridge connecting North American and European fabrics.',
+  },
+  {
+    id: 'eu-west',
+    code: 'EU-W1',
+    label: 'Northern Atlantic Gateway',
+    regionTag: 'EUROPEAN EDGE FABRIC',
+    lon: -0.1,
+    lat: 51.5,
+    topologyRole: 'Edge Security Perimeter & Low-Latency CDN Routing',
+    protocol: 'Policy-as-Code WAF · Encrypted Peering',
+    resilienceNote: 'Illustrative gateway routing cross-continental requests with strict posture controls.',
+  },
+  {
+    id: 'eu-central',
+    code: 'EU-C1',
+    label: 'Central European Core',
+    regionTag: 'SOVEREIGN DATA ZONE',
+    lon: 8.5,
+    lat: 47.4,
+    topologyRole: 'Sovereign Compliance & Partitioned Storage Ring',
+    protocol: 'HSM Key Custody · Deterministic Failover',
+    resilienceNote: 'Illustrative sovereign residency zone modeled for regulated enterprise workloads.',
+  },
+  {
+    id: 'me-relay',
+    code: 'ME-R1',
+    label: 'EMEA–APAC Transit Relay',
+    regionTag: 'INTERCONTINENTAL RELAY',
+    lon: 55.3,
+    lat: 25.2,
+    topologyRole: 'Bi-Directional Subsea Transit & Failover Switch',
+    protocol: 'BGP Anycast · Hardware Encrypted Links',
+    resilienceNote: 'Illustrative transit corridor balancing EMEA and South Asia data traffic.',
+  },
+  {
+    id: 'in-core',
+    code: 'AP-IN1',
+    label: 'South Asia Engineering Mesh',
+    regionTag: 'APPLIED AI & DATA CORE',
+    lon: 77.2,
+    lat: 28.6,
+    topologyRole: 'Semantic Retrieval, Vector Indexing & CI/CD Hub',
+    protocol: 'Streaming Event Bus · Zero-Downtime Rollouts',
+    resilienceNote: 'Illustrative compute hub linking EMEA corridors with Asia-Pacific delivery zones.',
+  },
+  {
+    id: 'ap-east',
+    code: 'AP-E1',
+    label: 'East Asia Fabric',
+    regionTag: 'HIGH-DENSITY EDGE NODE',
+    lon: 139.7,
+    lat: 35.7,
+    topologyRole: 'Real-Time Analytics & Sub-20ms Local Edge Execution',
+    protocol: 'Federated Mesh · Edge State Replication',
+    resilienceNote: 'Illustrative high-density Pacific execution ring for real-time telemetry.',
+  },
+  {
+    id: 'ap-south',
+    code: 'AP-AU1',
+    label: 'Oceania Edge Zone',
+    regionTag: 'SOUTHERN TELEMETRY RING',
+    lon: 151.2,
+    lat: -33.9,
+    topologyRole: 'Regional Replica & Autonomous Incident Containment',
+    protocol: 'Multi-Region Quorum · Automated Failover',
+    resilienceNote: 'Illustrative southern replica ensuring resilient multi-hemisphere continuity.',
+  },
+];
+
+export const ILLUSTRATIVE_CONNECTIVITY_ROUTES: ConnectivityRoute[] = [
+  { id: 'r-naw-nae', from: 'na-west', to: 'na-east', tier: 'primary' },
+  { id: 'r-nae-euw', from: 'na-east', to: 'eu-west', tier: 'primary' },
+  { id: 'r-nae-euc', from: 'na-east', to: 'eu-central', tier: 'secondary' },
+  { id: 'r-euw-euc', from: 'eu-west', to: 'eu-central', tier: 'primary' },
+  { id: 'r-euc-mer', from: 'eu-central', to: 'me-relay', tier: 'primary' },
+  { id: 'r-euw-mer', from: 'eu-west', to: 'me-relay', tier: 'secondary' },
+  { id: 'r-mer-inc', from: 'me-relay', to: 'in-core', tier: 'primary' },
+  { id: 'r-inc-ape', from: 'in-core', to: 'ap-east', tier: 'primary' },
+  { id: 'r-inc-aps', from: 'in-core', to: 'ap-south', tier: 'secondary' },
+  { id: 'r-ape-aps', from: 'ap-east', to: 'ap-south', tier: 'primary' },
+];
 
 export const BUDGET_OPTIONS = [
   '$25k – $50k',

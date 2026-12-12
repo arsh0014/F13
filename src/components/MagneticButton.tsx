@@ -9,6 +9,7 @@ interface MagneticButtonProps {
   type?: 'button' | 'submit' | 'reset';
   ariaLabel?: string;
   cursorLabel?: string;
+  testId?: string;
   strength?: number;
 }
 
@@ -20,6 +21,7 @@ export function MagneticButton({
   type = 'button',
   ariaLabel,
   cursorLabel,
+  testId,
   strength = 0.24,
 }: MagneticButtonProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -82,6 +84,7 @@ export function MagneticButton({
         onClick={onClick}
         aria-label={ariaLabel}
         data-cursor-label={cursorLabel}
+        data-testid={testId}
         className={className}
       >
         {children}

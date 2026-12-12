@@ -18,7 +18,19 @@
     font-family: var(--font-sans);
     background-color: #FFFFFF;
     color: #0A0A0A;
-    scroll-behavior: smooth;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: clip;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -45,9 +57,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   .animate-marquee {
     animation: none !important;
   }

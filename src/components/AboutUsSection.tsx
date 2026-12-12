@@ -1,9 +1,9 @@
 import { ArrowRight, Compass, Eye, Layers } from 'lucide-react';
-import { motion } from 'motion/react';
 import { ABOUT_US_CONTENT, IMAGES } from '../data/siteContent';
 import { ResilientImage } from './ResilientImage';
 import { ImageMaskReveal } from './motion/ImageMaskReveal';
 import { KineticText } from './motion/KineticLink';
+import { HairlineDraw, MaskReveal } from './motion/RevealBlock';
 import { SplitText } from './motion/SplitText';
 
 interface AboutUsSectionProps {
@@ -26,9 +26,11 @@ export function AboutUsSection({
         {/* Top Editorial Heading + Company Introduction Lead */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-14 lg:mb-20 items-end">
           <div className="lg:col-span-7">
-            <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#008774] mb-4">
-              {ABOUT_US_CONTENT.eyebrow}
-            </div>
+            <MaskReveal direction="left" className="mb-4">
+              <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#008774]">
+                {ABOUT_US_CONTENT.eyebrow}
+              </div>
+            </MaskReveal>
             <SplitText
               as="h2"
               text={ABOUT_US_CONTENT.headline}
@@ -39,24 +41,20 @@ export function AboutUsSection({
             />
           </div>
           <div className="lg:col-span-5">
-            <p className="text-sm sm:text-base text-[#525252] leading-relaxed max-w-md lg:ml-auto">
-              {ABOUT_US_CONTENT.leadIntro}
-            </p>
+            <MaskReveal direction="right" delay={0.1}>
+              <p className="text-sm sm:text-base text-[#525252] leading-relaxed max-w-md lg:ml-auto">
+                {ABOUT_US_CONTENT.leadIntro}
+              </p>
+            </MaskReveal>
           </div>
         </div>
 
         {/* Asymmetric Editorial Grid: Who We Are / Company Intro + Mission, Vision & Expertise */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
           {/* Left Card: Who We Are & Company Introduction */}
-          <motion.article
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 bg-[#F6F6F4] border border-[#0A0A0A]/10 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#008774]/35 transition-colors duration-300"
-          >
+          <article className="lg:col-span-5 bg-[#F6F6F4] border border-[#0A0A0A]/10 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#008774]/40 transition-colors duration-300">
             <div className="aspect-[16/10] overflow-hidden bg-[#EAEAE6]">
-              <ImageMaskReveal direction="up" className="w-full h-full">
+              <ImageMaskReveal direction="left" parallax className="w-full h-full">
                 <ResilientImage
                   src={IMAGES.approachTeam}
                   alt="F13 Technologies strategists and architects collaborating around a studio table"
@@ -68,7 +66,7 @@ export function AboutUsSection({
 
             <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between gap-6">
               <div className="space-y-5">
-                <div>
+                <MaskReveal direction="up">
                   <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#008774]">
                     01 · {ABOUT_US_CONTENT.whoWeAreTitle}
                   </span>
@@ -78,15 +76,18 @@ export function AboutUsSection({
                   <p className="mt-2 text-sm text-[#525252] leading-relaxed">
                     {ABOUT_US_CONTENT.whoWeAreBody}
                   </p>
-                </div>
+                </MaskReveal>
 
-                <div className="pt-5 border-t border-[#0A0A0A]/10">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#0A0A0A]/50">
-                    {ABOUT_US_CONTENT.companyIntroTitle}
-                  </span>
-                  <p className="mt-2 text-sm text-[#525252] leading-relaxed">
-                    {ABOUT_US_CONTENT.companyIntroBody}
-                  </p>
+                <div className="pt-5 relative">
+                  <HairlineDraw className="absolute top-0 inset-x-0 h-[1px] bg-[#0A0A0A]/10" />
+                  <MaskReveal direction="up" delay={0.08}>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#0A0A0A]/50">
+                      {ABOUT_US_CONTENT.companyIntroTitle}
+                    </span>
+                    <p className="mt-2 text-sm text-[#525252] leading-relaxed">
+                      {ABOUT_US_CONTENT.companyIntroBody}
+                    </p>
+                  </MaskReveal>
                 </div>
               </div>
 
@@ -117,107 +118,106 @@ export function AboutUsSection({
                 </div>
               )}
             </div>
-          </motion.article>
+          </article>
 
           {/* Right Column: Mission + Vision + Expertise */}
           <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
               {/* Our Mission */}
-              <motion.article
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-                className="bg-[#F6F6F4] border border-[#0A0A0A]/10 rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 hover:-translate-y-0.5 hover:border-[#008774]/40 transition-all duration-300 ease-out"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#008774]">
-                    02 · {ABOUT_US_CONTENT.missionTitle}
-                  </span>
-                  <span className="w-9 h-9 rounded-xl bg-white border border-[#0A0A0A]/10 flex items-center justify-center text-[#008774]">
-                    <Compass className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                </div>
-                <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#0A0A0A]">
-                    {ABOUT_US_CONTENT.missionTitle}
-                  </h3>
-                  <p className="mt-2.5 text-sm text-[#525252] leading-relaxed">
-                    {ABOUT_US_CONTENT.missionBody}
-                  </p>
-                </div>
-              </motion.article>
+              <MaskReveal direction="up" delay={0.05} className="h-full">
+                <article className="group h-full bg-[#F6F6F4] border border-[#0A0A0A]/10 rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 hover:-translate-y-0.5 hover:border-[#008774]/45 transition-all duration-300 ease-out">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#008774]">
+                        02 · {ABOUT_US_CONTENT.missionTitle}
+                      </span>
+                      <span className="w-9 h-9 rounded-xl bg-white border border-[#0A0A0A]/10 flex items-center justify-center text-[#008774] group-hover:border-[#008774]/40 transition-colors">
+                        <Compass className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <HairlineDraw className="h-[1px] w-full bg-[#0A0A0A]/10" delay={0.12} />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#0A0A0A] group-hover:text-[#008774] transition-colors">
+                      {ABOUT_US_CONTENT.missionTitle}
+                    </h3>
+                    <p className="mt-2.5 text-sm text-[#525252] leading-relaxed">
+                      {ABOUT_US_CONTENT.missionBody}
+                    </p>
+                  </div>
+                </article>
+              </MaskReveal>
 
               {/* Our Vision */}
-              <motion.article
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                className="bg-[#F6F6F4] border border-[#0A0A0A]/10 rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 hover:-translate-y-0.5 hover:border-[#008774]/40 transition-all duration-300 ease-out"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#008774]">
-                    03 · {ABOUT_US_CONTENT.visionTitle}
-                  </span>
-                  <span className="w-9 h-9 rounded-xl bg-white border border-[#0A0A0A]/10 flex items-center justify-center text-[#008774]">
-                    <Eye className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                </div>
-                <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#0A0A0A]">
-                    {ABOUT_US_CONTENT.visionTitle}
-                  </h3>
-                  <p className="mt-2.5 text-sm text-[#525252] leading-relaxed">
-                    {ABOUT_US_CONTENT.visionBody}
-                  </p>
-                </div>
-              </motion.article>
+              <MaskReveal direction="up" delay={0.12} className="h-full">
+                <article className="group h-full bg-[#F6F6F4] border border-[#0A0A0A]/10 rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 hover:-translate-y-0.5 hover:border-[#008774]/45 transition-all duration-300 ease-out">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#008774]">
+                        03 · {ABOUT_US_CONTENT.visionTitle}
+                      </span>
+                      <span className="w-9 h-9 rounded-xl bg-white border border-[#0A0A0A]/10 flex items-center justify-center text-[#008774] group-hover:border-[#008774]/40 transition-colors">
+                        <Eye className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <HairlineDraw className="h-[1px] w-full bg-[#0A0A0A]/10" delay={0.18} />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#0A0A0A] group-hover:text-[#008774] transition-colors">
+                      {ABOUT_US_CONTENT.visionTitle}
+                    </h3>
+                    <p className="mt-2.5 text-sm text-[#525252] leading-relaxed">
+                      {ABOUT_US_CONTENT.visionBody}
+                    </p>
+                  </div>
+                </article>
+              </MaskReveal>
             </div>
 
             {/* Our Expertise */}
-            <motion.article
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              className="flex-1 bg-[#F6F6F4] border border-[#0A0A0A]/10 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-[#008774]/35 transition-colors duration-300"
-            >
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#008774]">
-                    04 · {ABOUT_US_CONTENT.expertiseTitle}
-                  </span>
-                  <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#0A0A0A]">
-                    {ABOUT_US_CONTENT.expertiseTitle}
-                  </h3>
-                </div>
-                <span className="w-9 h-9 rounded-xl bg-white border border-[#0A0A0A]/10 flex items-center justify-center text-[#008774] shrink-0">
-                  <Layers className="w-4 h-4" aria-hidden="true" />
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#0A0A0A]/10">
-                {ABOUT_US_CONTENT.expertisePillars.map((pillar) => (
-                  <div
-                    key={pillar.index}
-                    className="rounded-xl bg-white border border-[#0A0A0A]/8 p-4 sm:p-5 hover:border-[#008774]/35 transition-colors duration-200"
-                  >
-                    <div className="flex items-baseline justify-between gap-2 mb-1.5">
-                      <h4 className="font-display text-sm sm:text-base font-semibold text-[#0A0A0A]">
-                        {pillar.title}
-                      </h4>
-                      <span className="font-mono text-[10px] text-[#008774] tabular-nums">
-                        {pillar.index}
-                      </span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-[#525252] leading-relaxed">
-                      {pillar.summary}
-                    </p>
+            <MaskReveal direction="up" delay={0.16} className="flex-1">
+              <article className="h-full bg-[#F6F6F4] border border-[#0A0A0A]/10 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-[#008774]/35 transition-colors duration-300">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#008774]">
+                      04 · {ABOUT_US_CONTENT.expertiseTitle}
+                    </span>
+                    <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#0A0A0A]">
+                      {ABOUT_US_CONTENT.expertiseTitle}
+                    </h3>
                   </div>
-                ))}
-              </div>
-            </motion.article>
+                  <span className="w-9 h-9 rounded-xl bg-white border border-[#0A0A0A]/10 flex items-center justify-center text-[#008774] shrink-0">
+                    <Layers className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 relative">
+                  <HairlineDraw className="absolute top-0 inset-x-0 h-[1px] bg-[#0A0A0A]/10" />
+                  {ABOUT_US_CONTENT.expertisePillars.map((pillar) => (
+                    <div
+                      key={pillar.index}
+                      className="group relative overflow-hidden rounded-xl bg-white border border-[#0A0A0A]/8 p-4 sm:p-5 hover:border-[#008774]/45 hover:-translate-y-0.5 transition-all duration-200"
+                    >
+                      <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                        <h4 className="font-display text-sm sm:text-base font-semibold text-[#0A0A0A] group-hover:text-[#008774] transition-colors">
+                          {pillar.title}
+                        </h4>
+                        <span className="font-mono text-[10px] text-[#008774] tabular-nums">
+                          {pillar.index}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-[#525252] leading-relaxed">
+                        {pillar.summary}
+                      </p>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-0 inset-x-0 h-[2px] bg-[#00C2A8] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </MaskReveal>
           </div>
         </div>
       </div>

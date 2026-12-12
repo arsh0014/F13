@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { IMAGES, IMPACT_METRICS } from '../data/siteContent';
+import { IMPACT_METRICS, IMAGES } from '../data/siteContent';
 import { gsap } from '../utils/gsapSetup';
+import { MagneticButton } from './MagneticButton';
 import { ResilientImage } from './ResilientImage';
 import { KineticText } from './motion/KineticLink';
 import { SplitText } from './motion/SplitText';
@@ -60,6 +61,7 @@ interface ImpactSectionProps {
 
 export function ImpactSection({ onViewResults }: ImpactSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const bgGridRef = useRef<HTMLDivElement>(null);
   const imageIntroRef = useRef<HTMLDivElement>(null);
   const impactCopyRef = useRef<HTMLDivElement>(null);
   const clusterRef = useRef<HTMLDivElement>(null);
@@ -106,10 +108,11 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
         scrollTrigger: {
           trigger: imageIntro,
           start: 'top top',
-          end: '+=105%',
-          scrub: 0.7,
+          end: '+=68%',
+          scrub: true,
           pin: true,
           anticipatePin: 1,
+          invalidateOnRefresh: true,
         },
       });
 
@@ -159,20 +162,38 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
       const cols = grid.querySelectorAll('[data-impact-col]');
       gsap.fromTo(
         cols,
-        { y: 18 },
+        { y: 24, clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.3 },
         {
           y: 0,
-          duration: 0.5,
-          stagger: 0.05,
+          clipPath: 'inset(0% 0% 0% 0%)',
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: grid,
-            start: 'top 99%',
-            end: 'bottom 2%',
-            toggleActions: 'play none play none',
+            start: 'top 95%',
+            once: true,
           },
         },
       );
+
+      if (bgGridRef.current && window.innerWidth >= 1024) {
+        gsap.fromTo(
+          bgGridRef.current,
+          { yPercent: -3 },
+          {
+            yPercent: 3,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          },
+        );
+      }
     }, sectionRef);
 
     return () => {
@@ -186,17 +207,17 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
       data-nav-theme="light"
       ref={sectionRef}
       aria-label="Clarity and impact metrics"
-      className="relative scroll-mt-12 py-24 sm:py-32 lg:py-40 bg-white text-[#0A0A0A] overflow-hidden"
+      className="relative scroll-mt-12 py-24 sm:py-32 lg:py-40 bg-white text-[#0A0A0A] overflow-x-clip"
     >
-      {/* Subtle isometric blueprint pattern behind the full composition. */}
+      {/* Subtle isometric blueprint pattern with gentle scroll drift */}
       <div
+        ref={bgGridRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.35]"
+        className="pointer-events-none absolute -inset-y-12 inset-x-0 opacity-[0.35] will-change-transform"
         style={{
           backgroundImage:
             'linear-gradient(30deg, transparent 49.25%, rgba(10,10,10,0.09) 49.7%, rgba(10,10,10,0.09) 50.3%, transparent 50.75%), linear-gradient(150deg, transparent 49.25%, rgba(10,10,10,0.09) 49.7%, rgba(10,10,10,0.09) 50.3%, transparent 50.75%), linear-gradient(to right, rgba(10,10,10,0.06) 1px, transparent 1px)',
           backgroundSize: '176px 102px, 176px 102px, 88px 102px',
-          backgroundAttachment: 'fixed',
         }}
       />
 
@@ -222,17 +243,19 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
               structural challenges into clear decisions, resilient platforms, and measurable velocity.
             </p>
 
-            <button
-              type="button"
-              onClick={onViewResults}
-              className="group mt-7 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#0A0A0A] pb-1 border-b border-[#0A0A0A] hover:text-[#009B86] hover:border-[#009B86] transition-colors cursor-pointer"
-            >
-              <KineticText>SEE OUR RESULTS</KineticText>
-              <ArrowRight
-                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </button>
+            <div className="mt-7 flex justify-center">
+              <MagneticButton
+                onClick={onViewResults}
+                strength={0.2}
+                className="group inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#0A0A0A] pb-1 border-b border-[#0A0A0A] hover:text-[#009B86] hover:border-[#009B86] transition-colors cursor-pointer"
+              >
+                <KineticText>SEE OUR RESULTS</KineticText>
+                <ArrowRight
+                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </MagneticButton>
+            </div>
           </div>
 
           <div
@@ -273,11 +296,11 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
                 <div
                   key={metric.id}
                   data-impact-col
-                  className="group space-y-2 will-change-transform"
+                  className="group relative pb-5 space-y-2 will-change-transform"
                 >
                   <div
                     className="font-display font-medium tracking-tight text-[#0A0A0A] leading-none transition-colors duration-200 group-hover:text-[#009B86]"
-                    style={{ fontSize: 'clamp(2.5rem, 4.2vw, 3.6rem)' }}
+                    style={{ fontSize: 'clamp(2.85rem, 4.8vw, 4.15rem)' }}
                   >
                     <ScrollAnimatedCounter target={metric.value} suffix={metric.suffix} />
                   </div>
@@ -285,6 +308,14 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
                     {metric.label}
                   </div>
                   <div className="text-xs text-[#737373]">{metric.note}</div>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 inset-x-0 h-[1px] bg-[#0A0A0A]/10"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 inset-x-0 h-[1.5px] bg-[#00C2A8] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                  />
                 </div>
               ))}
             </div>
