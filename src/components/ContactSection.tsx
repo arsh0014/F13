@@ -200,7 +200,7 @@ export function ContactSection({
                 accentSuffix="?"
                 mode="words"
                 className="font-display font-semibold tracking-[-0.04em] text-[#0A0A0A] leading-[0.98]"
-                style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.2rem)' }}
+                style={{ fontSize: 'clamp(2.05rem, 4.8vw, 4.2rem)' }}
               />
               <p
                 ref={pitchRef}

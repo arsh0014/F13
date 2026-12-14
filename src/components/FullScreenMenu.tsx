@@ -50,6 +50,7 @@ export function FullScreenMenu({
           role="dialog"
           aria-modal="true"
           aria-label="Full-screen studio navigation"
+          data-lenis-prevent
           className="fixed inset-0 z-[75] bg-[#050505] text-white flex flex-col justify-between overflow-y-auto"
         >
           {/* Minimal Overlay Header */}

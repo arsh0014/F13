@@ -28,6 +28,9 @@ export function Navbar({
 
   useEffect(() => {
     let rafId = 0;
+    const darkSections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-nav-theme="dark"]'),
+    );
 
     const sampleSurfaceTheme = () => {
       rafId = 0;
@@ -35,7 +38,6 @@ export function Navbar({
       const nextScrolled = y > 48;
       setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
 
-      const darkSections = document.querySelectorAll<HTMLElement>('[data-nav-theme="dark"]');
       const topProbeY = 32;
       const bottomProbeY = Math.max(120, window.innerHeight - 36);
       let isTopDark = false;

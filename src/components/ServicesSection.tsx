@@ -109,6 +109,15 @@ export function ServicesSection({
   const [modalService, setModalService] = useState<ServiceItem | null>(null);
 
   useEffect(() => {
+    if (!modalService) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalService(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [modalService]);
+
+  useEffect(() => {
     const grid = gridRef.current;
     if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -156,7 +165,7 @@ export function ServicesSection({
               accentSuffix="."
               mode="words"
               className="font-display font-semibold tracking-[-0.04em] text-white leading-[0.98]"
-              style={{ fontSize: 'clamp(2.5rem, 5.4vw, 4.75rem)' }}
+              style={{ fontSize: 'clamp(2.05rem, 5.4vw, 4.75rem)' }}
             />
           </div>
           <div className="lg:col-span-5">
@@ -315,6 +324,7 @@ export function ServicesSection({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-lenis-prevent
             className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
             onClick={() => setModalService(null)}
           >

@@ -37,7 +37,7 @@ export function AboutUsSection({
               accentSuffix="."
               mode="words"
               className="font-display font-semibold tracking-[-0.04em] text-[#0A0A0A] leading-[0.98] [text-wrap:balance]"
-              style={{ fontSize: 'clamp(2.5rem, 5.4vw, 4.75rem)' }}
+              style={{ fontSize: 'clamp(2.05rem, 5.4vw, 4.75rem)' }}
             />
           </div>
           <div className="lg:col-span-5">

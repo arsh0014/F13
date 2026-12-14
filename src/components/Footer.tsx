@@ -19,6 +19,16 @@ export function Footer({ onNavigateSection, onSelectServiceFromFooter, onNavigat
   const [legalDoc, setLegalDoc] = useState<LegalDoc>(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!legalDoc) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLegalDoc(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [legalDoc]);
 
   useEffect(() => {
     const inner = footerInnerRef.current;
@@ -51,7 +61,12 @@ export function Footer({ onNavigateSection, onSelectServiceFromFooter, onNavigat
 
   const handleNewsletterSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!newsletterEmail.trim() || !newsletterEmail.includes('@')) return;
+    const cleaned = newsletterEmail.trim();
+    if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      setNewsletterError('Please enter a valid email address.');
+      return;
+    }
+    setNewsletterError(null);
     setNewsletterSubscribed(true);
     setNewsletterEmail('');
   };
@@ -76,7 +91,7 @@ export function Footer({ onNavigateSection, onSelectServiceFromFooter, onNavigat
                 onNavigateSection('hero');
               }}
               className="inline-flex items-start font-display font-bold tracking-[-0.045em] leading-none"
-              style={{ fontSize: 'clamp(3.25rem, 6.8vw, 6.25rem)' }}
+              style={{ fontSize: 'clamp(2.05rem, 6.8vw, 6.25rem)' }}
             >
               <BrandWordmark tone="light" />
               <span className="text-xl sm:text-2xl ml-1 mt-1 font-medium text-white">&reg;</span>
@@ -122,31 +137,43 @@ export function Footer({ onNavigateSection, onSelectServiceFromFooter, onNavigat
                 Subscribed to quarterly F13 Technologies dispatch.
               </div>
             ) : (
-              <form
-                onSubmit={handleNewsletterSubmit}
-                className="flex items-center border-b border-white/25 focus-within:border-[#00C2A8] pb-2 max-w-xs transition-colors"
-              >
-                <label htmlFor="footer-newsletter-email" className="sr-only">
-                  Email address for newsletter
-                </label>
-                <input
-                  id="footer-newsletter-email"
-                  type="email"
-                  required
-                  value={newsletterEmail}
-                  onChange={(e) => setNewsletterEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="bg-transparent text-xs text-white placeholder:text-white/40 focus:outline-none flex-1 pr-2"
-                />
-                <button
-                  type="submit"
-                  aria-label="Subscribe to newsletter"
-                  className="text-[11px] font-medium uppercase tracking-[0.08em] text-white hover:text-[#00C2A8] inline-flex items-center gap-1 cursor-pointer shrink-0"
+              <div className="max-w-xs space-y-1.5">
+                <form
+                  onSubmit={handleNewsletterSubmit}
+                  noValidate
+                  className="flex items-center border-b border-white/25 focus-within:border-[#00C2A8] pb-2 transition-colors"
                 >
-                  <span>JOIN</span>
-                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                </button>
-              </form>
+                  <label htmlFor="footer-newsletter-email" className="sr-only">
+                    Email address for newsletter
+                  </label>
+                  <input
+                    id="footer-newsletter-email"
+                    type="email"
+                    required
+                    value={newsletterEmail}
+                    onChange={(e) => {
+                      setNewsletterEmail(e.target.value);
+                      if (newsletterError) setNewsletterError(null);
+                    }}
+                    aria-invalid={Boolean(newsletterError)}
+                    placeholder="Enter your email"
+                    className="bg-transparent text-xs text-white placeholder:text-white/40 focus:outline-none flex-1 pr-2"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Subscribe to newsletter"
+                    className="text-[11px] font-medium uppercase tracking-[0.08em] text-white hover:text-[#00C2A8] inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    <span>JOIN</span>
+                    <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                </form>
+                {newsletterError && (
+                  <p role="alert" className="text-[11px] text-rose-400">
+                    {newsletterError}
+                  </p>
+                )}
+              </div>
             )}
           </div>
 
@@ -343,6 +370,7 @@ export function Footer({ onNavigateSection, onSelectServiceFromFooter, onNavigat
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-lenis-prevent
             className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={() => setLegalDoc(null)}
           >

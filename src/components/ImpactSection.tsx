@@ -87,8 +87,42 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
       return;
     }
 
+    const getClusterMetrics = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (vw < 640) {
+        const gap = Math.max(6, Math.round(vw * 0.02));
+        const unit = Math.min(220, Math.floor((vw * 0.9 - gap * 2) / 3.18));
+        const sideW = unit;
+        const centerW = Math.round(unit * 1.18);
+        const sideH = Math.round(sideW * 1.2);
+        const centerH = Math.round(centerW * 1.22);
+        return {
+          gap,
+          widths: [sideW, centerW, sideW],
+          heights: [sideH, centerH, sideH],
+          endWidths: [48, 56, 48],
+          endHeight: 48,
+          endX: 0,
+          endY: 105,
+        };
+      }
+      const gap = Math.round(Math.min(18, vw * 0.015));
+      const scale = Math.min(1, (vw * 0.9) / (1400 + gap * 2), (vh * 0.72) / 650);
+      return {
+        gap,
+        widths: [440, 520, 440].map((v) => Math.round(v * scale)),
+        heights: [530, 650, 530].map((v) => Math.round(v * scale)),
+        endWidths: [64, 80, 64],
+        endHeight: 64,
+        endX: Math.min(vw * 0.2, 300),
+        endY: -42,
+      };
+    };
+
     const ctx = gsap.context(() => {
       const clusterCards = cluster.querySelectorAll<HTMLElement>('[data-cluster-card]');
+      const initMetrics = getClusterMetrics();
 
       // This is one shared cluster, not two versions that fade between each other.
       // It starts oversized in the centre and physically travels to its compact
@@ -97,11 +131,11 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
       gsap.set(cluster, {
         xPercent: -50,
         yPercent: -50,
-        gap: window.innerWidth < 640 ? 10 : 18,
+        gap: initMetrics.gap,
       });
       gsap.set(clusterCards, {
-        width: (index) => (window.innerWidth < 640 ? [224, 264, 224][index] : [440, 520, 440][index]),
-        height: (index) => (window.innerWidth < 640 ? [264, 316, 264][index] : [530, 650, 530][index]),
+        width: (index) => initMetrics.widths[index],
+        height: (index) => initMetrics.heights[index],
       });
 
       const introTimeline = gsap.timeline({
@@ -113,25 +147,34 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          onRefresh: () => {
+            const refreshed = getClusterMetrics();
+            gsap.set(cluster, { gap: refreshed.gap });
+          },
         },
       });
 
       introTimeline
-        .to(
+        .fromTo(
           cluster,
+          { gap: () => getClusterMetrics().gap },
           {
-            x: () => (window.innerWidth < 640 ? 0 : Math.min(window.innerWidth * 0.2, 300)),
-            y: () => (window.innerWidth < 640 ? 105 : -42),
+            x: () => getClusterMetrics().endX,
+            y: () => getClusterMetrics().endY,
             gap: 8,
             ease: 'power3.inOut',
           },
           0,
         )
-        .to(
+        .fromTo(
           clusterCards,
           {
-            width: (index) => (window.innerWidth < 640 ? [48, 56, 48][index] : [64, 80, 64][index]),
-            height: window.innerWidth < 640 ? 48 : 64,
+            width: (index) => getClusterMetrics().widths[index],
+            height: (index) => getClusterMetrics().heights[index],
+          },
+          {
+            width: (index) => getClusterMetrics().endWidths[index],
+            height: () => getClusterMetrics().endHeight,
             ease: 'power3.inOut',
           },
           0,
@@ -232,7 +275,7 @@ export function ImpactSection({ onViewResults }: ImpactSectionProps) {
           <div ref={impactCopyRef} className="absolute inset-x-0 top-1/2 -translate-y-1/2 max-w-4xl mx-auto text-center">
             <h2
               className="font-display font-semibold tracking-[-0.045em] text-[#0A0A0A] leading-[0.95]"
-              style={{ fontSize: 'clamp(3.2rem, 8.8vw, 7.75rem)' }}
+              style={{ fontSize: 'clamp(2.45rem, 8.8vw, 7.75rem)' }}
             >
               <SplitText as="span" text="We bring" mode="words" className="block" />
               <SplitText as="span" text="clarity" accentSuffix="." mode="words" />

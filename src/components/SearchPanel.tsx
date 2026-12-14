@@ -66,7 +66,8 @@ export function SearchPanel({ isOpen, onClose, onNavigateToAi }: SearchPanelProp
           role="dialog"
           aria-modal="true"
           aria-labelledby="f13-search-panel-heading"
-          className="fixed inset-0 z-[80] flex items-start justify-center pt-16 sm:pt-24 md:pt-28 px-4 sm:px-6"
+          data-lenis-prevent
+          className="fixed inset-0 z-[80] flex items-start justify-center pt-12 sm:pt-24 md:pt-28 px-4 sm:px-6 overflow-y-auto"
         >
           {/* Backdrop blur overlay */}
           <motion.div
@@ -84,7 +85,7 @@ export function SearchPanel({ isOpen, onClose, onNavigateToAi }: SearchPanelProp
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -20 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#0A0A0A]/10 overflow-hidden"
+            className="relative z-10 w-full max-w-2xl max-h-[calc(100dvh-4rem)] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#0A0A0A]/10"
           >
             {/* Header: Title, Subtitle, and Close Button */}
             <div className="flex items-start justify-between px-6 sm:px-8 pt-6 sm:pt-8 pb-3">

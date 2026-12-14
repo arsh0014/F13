@@ -23,6 +23,15 @@ export function InsightsSection() {
   const visibleArticles = filterInsightsByCategory(INSIGHTS_ARTICLES, selectedCategory);
 
   useEffect(() => {
+    if (!activeArticle) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveArticle(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeArticle]);
+
+  useEffect(() => {
     const grid = gridRef.current;
     if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -71,7 +80,7 @@ export function InsightsSection() {
               accentSuffix="."
               mode="words"
               className="font-display font-semibold tracking-[-0.04em] text-white leading-[0.98]"
-              style={{ fontSize: 'clamp(2.5rem, 5.4vw, 4.75rem)' }}
+              style={{ fontSize: 'clamp(2.05rem, 5.4vw, 4.75rem)' }}
             />
           </div>
           <div className="lg:col-span-5">
@@ -144,6 +153,7 @@ export function InsightsSection() {
                       <ResilientImage
                         src={article.image}
                         alt={article.imageAlt}
+                        loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
                       />
                     </ImageMaskReveal>
@@ -198,6 +208,7 @@ export function InsightsSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-lenis-prevent
             className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
             onClick={() => setActiveArticle(null)}
           >

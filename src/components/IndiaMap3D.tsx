@@ -16,8 +16,9 @@ import {
   type DelhiLandmarkId,
 } from '../data/delhiDigitalTwinData';
 import {
-  ANDAMAN_ISLANDS_COORDS,
+  ANDAMAN_NICOBAR_ISLANDS_COORDS,
   INDIA_MAINLAND_COORDS,
+  LAKSHADWEEP_ISLANDS_COORDS,
   NEW_DELHI_COORDS,
   projectIndiaLonLat,
 } from '../data/indiaMapGeometry';
@@ -35,20 +36,46 @@ interface IndiaMap3DProps {
   wipeProgressRef?: MutableRefObject<number>;
 }
 
-const EXTRUDE_DEPTH = 0.42;
-const BEVEL_THICKNESS = 0.05;
-const BEVEL_SIZE = 0.036;
+const EXTRUDE_DEPTH = 0.4;
+const BEVEL_THICKNESS = 0.044;
+const BEVEL_SIZE = 0.014;
 const FRONT_FACE_Z = EXTRUDE_DEPTH + BEVEL_THICKNESS;
+const CAMERA_FOV_DEG = 36;
+const HALF_FOV_TAN = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV_DEG * 0.5));
+const INDIA_BASE_LOOK_Y = 0.025;
+const INDIA_BASE_CAM_Y = -0.18;
+
+/**
+ * Computes a responsive contain-fit camera distance (~10% closer framing while
+ * keeping the complete Survey of India mainland and islands unclipped across
+ * desktop, laptop, tablet, and mobile hero viewports).
+ */
+function computeContainIndiaZ(aspect: number): number {
+  const safeAspect = THREE.MathUtils.clamp(aspect || 1.6, 0.42, 3.2);
+  const vertDistance = 2.04 / HALF_FOV_TAN + 0.4;
+  const horizDistance = 1.98 / (HALF_FOV_TAN * safeAspect) + 0.28;
+  return Math.max(vertDistance, horizDistance);
+}
+
+function coordsToSvgSubpath(coords: ReadonlyArray<readonly [number, number]>): string {
+  return (
+    coords
+      .map(([lon, lat], idx) => {
+        const { x, y } = projectIndiaLonLat(lon, lat);
+        const sx = 220 + x * 82;
+        const sy = 220 - y * 82;
+        return `${idx === 0 ? 'M' : 'L'} ${sx.toFixed(1)} ${sy.toFixed(1)}`;
+      })
+      .join(' ') + ' Z'
+  );
+}
 
 function buildFallbackIndiaSvgPath(): string {
-  return (
-    INDIA_MAINLAND_COORDS.map(([lon, lat], idx) => {
-      const { x, y } = projectIndiaLonLat(lon, lat);
-      const sx = 220 + x * 82;
-      const sy = 220 - y * 82;
-      return `${idx === 0 ? 'M' : 'L'} ${sx.toFixed(1)} ${sy.toFixed(1)}`;
-    }).join(' ') + ' Z'
-  );
+  return [
+    coordsToSvgSubpath(INDIA_MAINLAND_COORDS),
+    ...ANDAMAN_NICOBAR_ISLANDS_COORDS.map(coordsToSvgSubpath),
+    ...LAKSHADWEEP_ISLANDS_COORDS.map(coordsToSvgSubpath),
+  ].join(' ');
 }
 
 /**
@@ -444,9 +471,9 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
     const width = mount.clientWidth || 1024;
     const height = mount.clientHeight || 720;
 
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, -0.35, isMobile ? 7.6 : 5.75);
-    camera.lookAt(0, 0.05, 0);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG, width / height, 0.1, 100);
+    camera.position.set(0, INDIA_BASE_CAM_Y, computeContainIndiaZ(width / height));
+    camera.lookAt(0, INDIA_BASE_LOOK_Y, 0);
 
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -511,31 +538,44 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
     });
     mainlandShape.closePath();
 
-    const andamanShape = new THREE.Shape();
-    ANDAMAN_ISLANDS_COORDS.forEach(([lon, lat], idx) => {
-      const { x, y } = projectIndiaLonLat(lon, lat);
-      if (idx === 0) andamanShape.moveTo(x, y);
-      else andamanShape.lineTo(x, y);
-    });
-    andamanShape.closePath();
-
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
       depth: EXTRUDE_DEPTH,
       bevelEnabled: true,
-      bevelSegments: isMobile ? 2 : 5,
+      bevelSegments: isMobile ? 2 : 4,
       steps: 1,
       bevelSize: BEVEL_SIZE,
       bevelThickness: BEVEL_THICKNESS,
-      curveSegments: isMobile ? 4 : 8,
+      curveSegments: isMobile ? 2 : 3,
     };
 
     const mainlandGeo = new THREE.ExtrudeGeometry(mainlandShape, extrudeSettings);
-    const andamanGeo = new THREE.ExtrudeGeometry(andamanShape, {
-      ...extrudeSettings,
-      depth: EXTRUDE_DEPTH * 0.8,
-      bevelThickness: BEVEL_THICKNESS * 0.65,
-      bevelSize: BEVEL_SIZE * 0.65,
-    });
+
+    const islandFrontZ = EXTRUDE_DEPTH * 0.78 + 0.024;
+    const islandGeos: THREE.BufferGeometry[] = [];
+    const buildIslandPoly = (
+      coords: ReadonlyArray<readonly [number, number]>,
+      depth: number,
+      bevelSize: number,
+    ) => {
+      const shape = new THREE.Shape();
+      coords.forEach(([lon, lat], idx) => {
+        const { x, y } = projectIndiaLonLat(lon, lat);
+        if (idx === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      });
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelSegments: isMobile ? 1 : 3,
+        steps: 1,
+        bevelSize,
+        bevelThickness: 0.024,
+        curveSegments: 2,
+      });
+      islandGeos.push(geo);
+      return geo;
+    };
 
     const frontFaceMat = new THREE.MeshPhysicalMaterial({
       color: 0x059669,
@@ -565,10 +605,6 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
     mainlandMesh.receiveShadow = false;
     mapGroup.add(mainlandMesh);
 
-    const andamanMesh = new THREE.Mesh(andamanGeo, [frontFaceMat, sideBevelMat]);
-    andamanMesh.castShadow = !isSoftwareGl && !isMobile;
-    mapGroup.add(andamanMesh);
-
     const frontRimPts = INDIA_MAINLAND_COORDS.map(([lon, lat]) => {
       const { x, y } = projectIndiaLonLat(lon, lat);
       return new THREE.Vector3(x, y, FRONT_FACE_Z + 0.008);
@@ -592,6 +628,25 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
       opacity: 0.38,
     });
     mapGroup.add(new THREE.LineLoop(backRimGeo, backRimMat));
+
+    // Andaman & Nicobar island chain (southeast) + Lakshadweep island group (southwest)
+    [
+      ...ANDAMAN_NICOBAR_ISLANDS_COORDS.map((poly) => ({ poly, bevel: 0.007 })),
+      ...LAKSHADWEEP_ISLANDS_COORDS.map((poly) => ({ poly, bevel: 0.009 })),
+    ].forEach(({ poly, bevel }) => {
+      const geo = buildIslandPoly(poly, EXTRUDE_DEPTH * 0.78, bevel);
+      const mesh = new THREE.Mesh(geo, [frontFaceMat, sideBevelMat]);
+      mesh.castShadow = !isSoftwareGl && !isMobile;
+      mapGroup.add(mesh);
+
+      const rimPts = poly.map(([lon, lat]) => {
+        const { x, y } = projectIndiaLonLat(lon, lat);
+        return new THREE.Vector3(x, y, islandFrontZ + 0.006);
+      });
+      const rimGeo = new THREE.BufferGeometry().setFromPoints(rimPts);
+      islandGeos.push(rimGeo);
+      mapGroup.add(new THREE.LineLoop(rimGeo, frontRimMat));
+    });
 
     // Interactive New Delhi 3D Geographical Beacon attached inside mapGroup (28.6139° N, 77.2090° E)
     const delhiMarkerGroup = new THREE.Group();
@@ -764,6 +819,12 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
       if (now - lastHoverCheckMs < 55) return;
       lastHoverCheckMs = now;
 
+      if ((wipeProgressRef?.current ?? 0) >= 0.35 && viewStateRef.current === 'INDIA_VIEW') {
+        if (markerHoveredRef.current) setMarkerHovered(false);
+        mount.style.cursor = 'default';
+        return;
+      }
+
       if (viewStateRef.current === 'INDIA_VIEW') {
         const hit = checkIndiaMarkerHit(e.clientX, e.clientY);
         if (hit !== markerHoveredRef.current) setMarkerHovered(hit);
@@ -838,7 +899,7 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
     let elapsed = 0;
     let lastWipedFlag = false;
     const delhiTipWorldPos = new THREE.Vector3();
-    const lookTarget = new THREE.Vector3(0, 0.05, 0);
+    const lookTarget = new THREE.Vector3(0, INDIA_BASE_LOOK_Y, 0);
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -878,7 +939,7 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
         setHeroWiped(isWipedNow);
       }
 
-      const visible = wipe < 0.96;
+      const visible = wipe < 0.96 && !document.hidden;
 
       if (visible || !renderedInitial || prefersReduced) {
         renderedInitial = true;
@@ -894,9 +955,9 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
         pointer.currentY = THREE.MathUtils.damp(pointer.currentY, pointer.targetY, 4.5, dt);
 
         // 1. India 3D Relief Motion
-        const autoSwayY = prefersReduced ? -0.16 : Math.sin(elapsed * 0.34) * 0.34;
-        const floatY = prefersReduced ? 0 : Math.sin(elapsed * 0.72) * 0.08;
-        const floatPitch = prefersReduced ? -0.14 : -0.14 + Math.cos(elapsed * 0.48) * 0.05;
+        const autoSwayY = prefersReduced ? -0.12 : Math.sin(elapsed * 0.34) * 0.16;
+        const floatY = prefersReduced ? 0 : Math.sin(elapsed * 0.72) * 0.022;
+        const floatPitch = prefersReduced ? -0.09 : -0.09 + Math.cos(elapsed * 0.48) * 0.025;
 
         const focusDamp = 1 - morph.cameraFocus;
         masterGroup.rotation.y =
@@ -990,12 +1051,16 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
         }
 
         // 5. Choreographed 3D Camera Transition (India -> Zoom New Delhi -> City Overview / Landmark)
-        const baseZ = (window.innerWidth < 768 ? 7.6 : 5.75) + wipe * 1.2;
+        const baseZ = computeContainIndiaZ(camera.aspect) + wipe * 1.2;
         const focusX = delhiProjectedPoint.x * 0.78 * reveal.scale;
         const focusY = delhiProjectedPoint.y * 0.72 * reveal.scale;
 
         const zoomCamX = THREE.MathUtils.lerp(0, focusX, morph.cameraFocus);
-        const zoomCamY = THREE.MathUtils.lerp(-0.35, focusY - 0.18, morph.cameraFocus);
+        const zoomCamY = THREE.MathUtils.lerp(
+          INDIA_BASE_CAM_Y,
+          focusY - 0.18,
+          morph.cameraFocus,
+        );
         const zoomCamZ = THREE.MathUtils.lerp(baseZ, 2.35, morph.cameraFocus);
 
         const cityOverviewZ = (window.innerWidth < 768 ? 6.1 : 4.75) + wipe * 0.9;
@@ -1015,7 +1080,7 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
             morph.delhiCameraBlend,
           ),
           THREE.MathUtils.lerp(
-            0.05 + focusY * 0.45 * morph.cameraFocus,
+            INDIA_BASE_LOOK_Y + focusY * 0.45 * morph.cameraFocus,
             -0.38,
             morph.delhiCameraBlend,
           ),
@@ -1048,7 +1113,7 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
       window.removeEventListener('resize', onResize);
 
       mainlandGeo.dispose();
-      andamanGeo.dispose();
+      islandGeos.forEach((g) => g.dispose());
       frontRimGeo.dispose();
       backRimGeo.dispose();
       beaconStemGeo.dispose();
@@ -1134,8 +1199,8 @@ export function IndiaMap3D({ ready = true, wipeProgressRef }: IndiaMap3DProps) {
         />
 
         {webglUnavailable ? (
-          <div className="w-full h-full flex items-center justify-center">
-            <svg viewBox="30 30 380 390" className="h-[72vh] w-auto opacity-30">
+          <div className="w-full h-full flex items-center justify-center px-3 pt-10 pb-3">
+            <svg viewBox="20 15 410 415" className="max-h-[94vh] max-w-[96vw] w-auto h-auto opacity-30">
               <path
                 d={fallbackSvgPath}
                 fill="rgba(5, 150, 105, 0.35)"

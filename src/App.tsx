@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { MotionConfig } from 'motion/react';
 import { BrandStorySection } from './components/BrandStorySection';
@@ -19,10 +19,17 @@ import { WhyUsSection } from './components/WhyUsSection';
 import { CustomCursor } from './components/motion/CustomCursor';
 import { PageTransitionCurtain } from './components/motion/PageTransitionCurtain';
 import { SearchPanel } from './components/SearchPanel';
-import { AssistantView } from './components/AssistantView';
-import { WebCreatorExperience } from './components/web-creator/WebCreatorExperience';
 import { SERVICES } from './data/siteContent';
 import { ScrollTrigger, gsap } from './utils/gsapSetup';
+
+const AssistantView = lazy(() =>
+  import('./components/AssistantView').then((mod) => ({ default: mod.AssistantView }))
+);
+const WebCreatorExperience = lazy(() =>
+  import('./components/web-creator/WebCreatorExperience').then((mod) => ({
+    default: mod.WebCreatorExperience,
+  }))
+);
 
 const SECTION_LABELS: Record<string, string> = {
   hero: 'Home',
@@ -147,16 +154,16 @@ export default function App() {
     };
   }, [isAiRoute, isWebCreatorRoute]);
 
-  // Pause Lenis cleanly while full-screen menu overlay is open without trapping scroll after close
+  // Pause Lenis cleanly while overlay dialogs are open without trapping scroll after close
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (menuOpen) {
+    if (menuOpen || searchPanelOpen) {
       lenis.stop();
     } else {
       lenis.start();
     }
-  }, [menuOpen]);
+  }, [menuOpen, searchPanelOpen]);
 
   useEffect(() => {
     return () => {
@@ -252,7 +259,15 @@ export default function App() {
 
   if (isWebCreatorRoute) {
     return (
-      <WebCreatorExperience onBackToHome={() => navigateTo('/')} />
+      <Suspense
+        fallback={
+          <div className="fixed inset-0 flex items-center justify-center bg-[#050505] text-sm text-neutral-400">
+            Loading Web Creator...
+          </div>
+        }
+      >
+        <WebCreatorExperience onBackToHome={() => navigateTo('/')} />
+      </Suspense>
     );
   }
 
@@ -260,10 +275,18 @@ export default function App() {
     const params = new URLSearchParams(currentSearch);
     const initialQuery = params.get('query') || params.get('q');
     return (
-      <AssistantView
-        onBackToHome={() => navigateTo('/')}
-        initialQuery={initialQuery}
-      />
+      <Suspense
+        fallback={
+          <div className="fixed inset-0 flex items-center justify-center bg-black text-sm text-neutral-400">
+            Loading F13 Technology-AI...
+          </div>
+        }
+      >
+        <AssistantView
+          onBackToHome={() => navigateTo('/')}
+          initialQuery={initialQuery}
+        />
+      </Suspense>
     );
   }
 

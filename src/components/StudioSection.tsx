@@ -30,7 +30,7 @@ export function StudioSection({ onStartConversation }: StudioSectionProps) {
             accentSuffix="."
             mode="words"
             className="font-display font-semibold tracking-[-0.045em] text-[#0A0A0A] leading-[0.94] [text-wrap:balance]"
-            style={{ fontSize: 'clamp(3rem, 8.2vw, 7.2rem)' }}
+            style={{ fontSize: 'clamp(2.4rem, 8.2vw, 7.2rem)' }}
           />
           <MaskReveal direction="up" delay={0.1}>
             <p className="mt-6 text-sm sm:text-base text-[#525252] max-w-lg mx-auto leading-relaxed">
@@ -47,6 +47,7 @@ export function StudioSection({ onStartConversation }: StudioSectionProps) {
               <ResilientImage
                 src={IMAGES.studioConference}
                 alt="Senior technology architects collaborating in minimalist travertine studio conference room"
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
             </ImageMaskReveal>
@@ -56,6 +57,7 @@ export function StudioSection({ onStartConversation }: StudioSectionProps) {
               <ResilientImage
                 src={IMAGES.studioPod}
                 alt="Architectural studio workspace bathed in crisp daylight with dark wood detailing"
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
             </ImageMaskReveal>

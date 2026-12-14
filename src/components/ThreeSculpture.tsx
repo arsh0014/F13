@@ -339,7 +339,7 @@ export function ThreeSculpture({ active = true }: ThreeSculptureProps) {
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
-      if (inViewportRef.current || prefersReduced || !renderedInitial) {
+      if ((inViewportRef.current && !document.hidden) || prefersReduced || !renderedInitial) {
         renderedInitial = true;
         elapsed += dt;
 

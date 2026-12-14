@@ -57,7 +57,7 @@ export function BrandStorySection({ introComplete }: BrandStorySectionProps) {
         </MaskReveal>
         <h2
           className="font-display font-semibold tracking-[-0.045em] text-white leading-[0.95] [text-wrap:balance]"
-          style={{ fontSize: 'clamp(2.6rem, 7vw, 5.75rem)' }}
+          style={{ fontSize: 'clamp(2.15rem, 7vw, 5.75rem)' }}
         >
           <SplitText
             as="span"

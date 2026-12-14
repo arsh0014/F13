@@ -30,39 +30,61 @@ export function CustomCursor() {
     const dotXTo = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'power2.out' });
     const dotYTo = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'power2.out' });
 
+    let isVis = false;
+    let lastLabel: string | null = null;
+    let lastVariant: 'default' | 'interactive' | 'label' = 'default';
+
+    const syncState = (
+      nextVis: boolean,
+      nextLabel: string | null,
+      nextVariant: 'default' | 'interactive' | 'label',
+    ) => {
+      if (isVis !== nextVis) {
+        isVis = nextVis;
+        setVisible(nextVis);
+      }
+      if (lastLabel !== nextLabel) {
+        lastLabel = nextLabel;
+        setCursorLabel(nextLabel);
+      }
+      if (lastVariant !== nextVariant) {
+        lastVariant = nextVariant;
+        setCursorVariant(nextVariant);
+      }
+    };
+
     const onMouseMove = (e: MouseEvent) => {
-      setVisible(true);
       ringXTo(e.clientX);
       ringYTo(e.clientY);
       dotXTo(e.clientX);
       dotYTo(e.clientY);
 
       const target = e.target as HTMLElement | null;
-      if (!target) return;
+      if (!target) {
+        syncState(true, null, 'default');
+        return;
+      }
 
       const labelHost = target.closest('[data-cursor-label]') as HTMLElement | null;
       if (labelHost) {
         const label = labelHost.getAttribute('data-cursor-label');
         if (label) {
-          setCursorLabel(label);
-          setCursorVariant('label');
+          syncState(true, label, 'label');
           return;
         }
       }
 
       const interactiveHost = target.closest('a, button, select, input, textarea, [role="tab"]');
       if (interactiveHost) {
-        setCursorLabel(null);
-        setCursorVariant('interactive');
+        syncState(true, null, 'interactive');
         return;
       }
 
-      setCursorLabel(null);
-      setCursorVariant('default');
+      syncState(true, null, 'default');
     };
 
-    const onMouseLeave = () => setVisible(false);
-    const onTouchStart = () => setVisible(false);
+    const onMouseLeave = () => syncState(false, lastLabel, lastVariant);
+    const onTouchStart = () => syncState(false, lastLabel, lastVariant);
     const onResize = () => {
       if (!checkDesktopEligible()) {
         setVisible(false);

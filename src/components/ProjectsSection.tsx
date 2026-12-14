@@ -47,6 +47,15 @@ export function ProjectsSection({ onStartProjectInquiry }: ProjectsSectionProps)
   const visibleProjects = filterProjectsByIndustry(FEATURED_PROJECTS, selectedIndustry);
 
   useEffect(() => {
+    if (!selectedProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedProject]);
+
+  useEffect(() => {
     const grid = gridRef.current;
     if (
       viewMode !== 'grid' ||
@@ -177,7 +186,7 @@ export function ProjectsSection({ onStartProjectInquiry }: ProjectsSectionProps)
               accentSuffix="."
               mode="words"
               className="font-display font-semibold tracking-[-0.04em] text-white leading-[0.98]"
-              style={{ fontSize: 'clamp(2.5rem, 5.4vw, 4.75rem)' }}
+              style={{ fontSize: 'clamp(2.05rem, 5.4vw, 4.75rem)' }}
             />
           </div>
           <div className="lg:col-span-5">
@@ -221,7 +230,7 @@ export function ProjectsSection({ onStartProjectInquiry }: ProjectsSectionProps)
             })}
           </div>
 
-          <div className="flex items-center gap-4 border-l border-white/12 pl-4">
+          <div className="flex items-center gap-4 border-t pt-3 sm:border-t-0 sm:pt-0 sm:border-l border-white/12 sm:pl-4">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
@@ -313,6 +322,7 @@ export function ProjectsSection({ onStartProjectInquiry }: ProjectsSectionProps)
                     <ResilientImage
                       src={project.image}
                       alt={project.imageAlt}
+                      loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                     />
                   </button>
@@ -431,6 +441,7 @@ export function ProjectsSection({ onStartProjectInquiry }: ProjectsSectionProps)
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-lenis-prevent
             className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
             onClick={() => setSelectedProject(null)}
           >

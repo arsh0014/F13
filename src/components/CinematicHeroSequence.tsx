@@ -271,8 +271,8 @@ export function CinematicHeroSequence({
             {/* Center Oversized Editorial Statement */}
             <div className="pointer-events-none text-center flex flex-col items-center max-w-4xl mx-auto my-auto py-6">
               <h1
-                className="pointer-events-auto font-display font-semibold tracking-[-0.045em] text-[#0A0A0A] leading-[0.94] [text-wrap:balance]"
-                style={{ fontSize: 'clamp(2.55rem, 6.8vw, 6.45rem)' }}
+                className="pointer-events-auto font-display font-semibold tracking-[-0.045em] text-[#0A0A0A] leading-[1.0] [text-wrap:balance]"
+                style={{ fontSize: 'clamp(2.15rem, 5.8vw, 5.5rem)' }}
               >
                 <SplitText
                   as="span"
@@ -312,7 +312,7 @@ export function CinematicHeroSequence({
 
               <p
                 ref={whiteLeadRef}
-                className="pointer-events-auto mt-5 sm:mt-6 text-sm sm:text-base lg:text-[17px] text-[#404040] max-w-xl mx-auto leading-relaxed will-change-transform"
+                className="pointer-events-auto mt-6 sm:mt-7 text-sm sm:text-base lg:text-[17px] text-[#404040] max-w-xl mx-auto leading-relaxed will-change-transform"
               >
                 We are an independent creative technology and IT consulting studio partnering
                 with ambitious leaders to engineer resilient systems, intelligent platforms, and
@@ -321,7 +321,7 @@ export function CinematicHeroSequence({
 
               <div
                 ref={whiteCtaWrapRef}
-                className="pointer-events-auto mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-6 will-change-transform"
+                className="pointer-events-auto mt-7 sm:mt-8 flex flex-wrap items-center justify-center gap-6 will-change-transform"
               >
                 <MagneticButton
                   onClick={handleRevealDigitalStage}
@@ -385,7 +385,7 @@ export function CinematicHeroSequence({
             <h2
               data-testid="black-hero-headline"
               className="font-display font-light tracking-[-0.035em] text-white leading-[1.05] [text-shadow:0_8px_36px_rgba(0,0,0,0.88)]"
-              style={{ fontSize: 'clamp(2.35rem, 6.2vw, 5.5rem)' }}
+              style={{ fontSize: 'clamp(1.65rem, 6.2vw, 5.5rem)' }}
             >
               <span className="block overflow-hidden py-1.5">
                 <span

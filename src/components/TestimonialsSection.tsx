@@ -113,7 +113,7 @@ export function TestimonialsSection() {
             accentSuffix="."
             mode="words"
             className="font-display font-semibold tracking-[-0.04em] text-[#0A0A0A] leading-[0.98]"
-            style={{ fontSize: 'clamp(2.5rem, 5.2vw, 4.5rem)' }}
+            style={{ fontSize: 'clamp(2.05rem, 5.2vw, 4.5rem)' }}
           />
         </div>
 

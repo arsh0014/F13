@@ -158,6 +158,29 @@ export default defineConfig(() => {
         'ai',
       ],
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('/three/') || id.includes('\\three\\')) {
+              return 'vendor-three';
+            }
+            if (
+              id.includes('/gsap/') ||
+              id.includes('\\gsap\\') ||
+              id.includes('/lenis/') ||
+              id.includes('\\lenis\\') ||
+              id.includes('/motion/') ||
+              id.includes('\\motion\\')
+            ) {
+              return 'vendor-motion';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},

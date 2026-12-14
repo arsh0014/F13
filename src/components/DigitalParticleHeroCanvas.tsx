@@ -441,7 +441,13 @@ export function DigitalParticleHeroCanvas({
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
-      if (!prefersReduced && activeRef.current && !contextLost && (inViewport || !renderedOnce)) {
+      if (
+        !prefersReduced &&
+        activeRef.current &&
+        !contextLost &&
+        !document.hidden &&
+        (inViewport || !renderedOnce)
+      ) {
         renderedOnce = true;
         elapsed += dt;
         applyFrame(dt);
